@@ -1,7 +1,7 @@
 /* The opening: a still, soft picture of the film's first frame. The monarch's wings fill with colour as the film arrives,
    it flaps until somebody taps, then the fog opens from the monarch and the same frame starts to move. */
 (()=>{const line=document.querySelector('#load .line i'),R=document.documentElement,L=document.getElementById('load'),c=L.querySelector('canvas'),b=document.getElementById('begin'),v=document.getElementById('vHero');
-history.scrollRestoration='manual';const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,tall=innerWidth/innerHeight<1,name=tall?'follow':'hero',B='v3/';
+history.scrollRestoration='manual';const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,tall=innerWidth/innerHeight<1,name=tall?'house':'hero',B='v3/';
 const S=window.START={p:0,q:0,begun:false,shown:false,app:false,poster:null,name,film:null};const sub=[];S.on=f=>S.begun?f():sub.push(f);
 /* the film itself, with a true progress; it steps aside for the small files */
 let beat=performance.now();
@@ -30,8 +30,8 @@ function draw(ms){if(S.gone)return;requestAnimationFrame(draw);const dt=Math.min
  const to=S.q>=1&&S.app?1:S.q*.96;if(had)S.p=Math.min(to,S.p+dt/1.9);line.style.transform=`scaleX(${S.p})`;
  if(!S.can&&(S.p>=1||ms-beat>15000)){S.can=true;L.classList.add('can');b.removeAttribute('aria-disabled');if(S.want)begin()}
  if(S.shown){r=Math.min(1,r+dt/(RM?.4:1.5));if(!S.roll&&(r>.1||!g)){S.roll=true;if(v.src)v.play().catch(()=>{})}if(r>=1){S.gone=true;L.remove();g?.getExtension('WEBGL_lose_context')?.loseContext();return}}
- if(!ok)return;const w=c.clientWidth,h=c.clientHeight,D=Math.min(devicePixelRatio||1,tall?2:1.25);if(c.width!==Math.round(w*D)||c.height!==Math.round(h*D)){c.width=Math.round(w*D);c.height=Math.round(h*D);g.viewport(0,0,c.width,c.height)}
- const va=tall?9/16:16/9,ca=w/h;let kx=1,ky=1,oy=0;if(ca>va){ky=va/ca;oy=.5*(1-ky)*.55}else kx=ca/va;const bd=[.5231,.4],q=tall?[(bd[0]-.5)/kx+.5,(bd[1]-.5-oy)/ky+.5]:[.63,.43];
+ if(!ok)return;const w=c.clientWidth,h=c.clientHeight,D=Math.min(devicePixelRatio||1,tall?2.7:1.25);if(c.width!==Math.round(w*D)||c.height!==Math.round(h*D)){c.width=Math.round(w*D);c.height=Math.round(h*D);g.viewport(0,0,c.width,c.height)}
+ const va=tall?9/16:16/9,ca=w/h;let kx=1,ky=1,oy=0;if(ca>va){ky=va/ca;oy=.5*(1-ky)*.55}else kx=ca/va;const bd=[.5296,.4031],q=tall?[(bd[0]-.5)/kx+.5,(bd[1]-.5-oy)/ky+.5]:[.63,.43];
  // wings at rest = the angle in the film, so the tap can hand over without a jump
  am+=((S.begun||RM?0:1)-am)*(1-Math.exp(-dt*(S.begun?14:1.6)));ph+=dt*(3.1+1.1*Math.sin(t*.7));const fl=am*(.16+.62*Math.sin(ph)-.10*Math.cos(2*ph));
  g.uniform1i(U.f,T.f);g.uniform1i(U.b,T.b);g.uniform1i(U.m,T.m??T.b);g.uniform2f(U.k,kx,ky);g.uniform2f(U.o,0,oy);g.uniform2f(U.ce,q[0],q[1]);g.uniform2f(U.bd,bd[0],bd[1]);g.uniform4f(U.bx,.37037,.328125,.324074,.161458);
