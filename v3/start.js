@@ -25,14 +25,14 @@ void main(){vec2 q=(v-.5)*k+.5+o,w=vec2(v.x*as,v.y),cw=vec2(ce.x*as,ce.y);vec3 c
 if(g){const mk=(t,s)=>{const x=g.createShader(t);g.shaderSource(x,s);g.compileShader(x);if(!g.getShaderParameter(x,g.COMPILE_STATUS))console.error(g.getShaderInfoLog(x));return x},P=g.createProgram();g.attachShader(P,mk(g.VERTEX_SHADER,VS));g.attachShader(P,mk(g.FRAGMENT_SHADER,FS));g.linkProgram(P);g.useProgram(P);
  g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),g.STATIC_DRAW);const a=g.getAttribLocation(P,'a');g.enableVertexAttribArray(a);g.vertexAttribPointer(a,2,g.FLOAT,false,0,0);for(const k of['f','b','m','k','o','ce','bd','bx','g','r','fl','hm','as','va'])U[k]=g.getUniformLocation(P,k)}
 const plate=getComputedStyle(L).backgroundImage.slice(5,-2);
-Promise.all([pic('f',B+'film/'+name+'.jpg').then(i=>S.poster=i),pic('b',plate),tall?pic('m',B+'img/wing-map.png'):0]).then(()=>{ok=!!g;had=true});
+Promise.all([pic('f',B+'film/'+name+'.jpg').then(i=>S.poster=i),pic('b',plate),tall?pic('m',B+(name==='house'?'img/wing-map-house.png':'img/wing-map.png')):0]).then(()=>{ok=!!g;had=true});
 let last=0,t=0,r=0,am=0,ph=0;const ease=x=>x*x*(3-2*x);
 function draw(ms){if(S.gone)return;requestAnimationFrame(draw);const dt=Math.min(.05,(ms-last)/1000||.016);last=ms;if(!RM)t+=dt;
  const to=S.q>=1&&S.app?1:S.q*.96;if(had)S.p=Math.min(to,S.p+dt/1.9);line.style.transform=`scaleX(${S.p})`;
  if(!S.can&&(S.p>=1||ms-beat>15000)){S.can=true;L.classList.add('can');b.removeAttribute('aria-disabled');if(S.want)begin()}
  if(S.shown){r=Math.min(1,r+dt/(RM?.4:1.5));if(!S.roll&&(r>.1||!g)){S.roll=true;if(v.src)v.play().catch(()=>{})}if(r>=1){S.gone=true;L.remove();g?.getExtension('WEBGL_lose_context')?.loseContext();return}}
  if(!ok)return;const w=c.clientWidth,h=c.clientHeight,D=Math.min(devicePixelRatio||1,tall?2.7:1.25);if(c.width!==Math.round(w*D)||c.height!==Math.round(h*D)){c.width=Math.round(w*D);c.height=Math.round(h*D);g.viewport(0,0,c.width,c.height)}
- const va=tall?9/16:16/9,ca=w/h;let kx=1,ky=1,oy=0;if(ca>va){ky=va/ca;oy=.5*(1-ky)*.55}else kx=ca/va;const bd=name==='house'?[.5296,.4031]:[.5231,.4],q=tall?[(bd[0]-.5)/kx+.5,(bd[1]-.5-oy)/ky+.5]:[.63,.43];
+ const va=tall?9/16:16/9,ca=w/h;let kx=1,ky=1,oy=0;if(ca>va){ky=va/ca;oy=.5*(1-ky)*.55}else kx=ca/va;const bd=name==='house'?[.5296,.4031]:[.5259,.4023],q=tall?[(bd[0]-.5)/kx+.5,(bd[1]-.5-oy)/ky+.5]:[.63,.43];
  // wings at rest = the angle in the film, so the tap can hand over without a jump
  am+=((S.begun||RM?0:1)-am)*(1-Math.exp(-dt*(S.begun?14:1.6)));ph+=dt*(3.1+1.1*Math.sin(t*.7));const fl=am*(.16+.62*Math.sin(ph)-.10*Math.cos(2*ph));
  g.uniform1i(U.f,T.f);g.uniform1i(U.b,T.b);g.uniform1i(U.m,T.m??T.b);g.uniform2f(U.k,kx,ky);g.uniform2f(U.o,0,oy);g.uniform2f(U.ce,q[0],q[1]);g.uniform2f(U.bd,bd[0],bd[1]);g.uniform4f(U.bx,.37037,.328125,.324074,.161458);
