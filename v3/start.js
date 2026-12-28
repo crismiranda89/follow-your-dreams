@@ -1,0 +1,45 @@
+/* The opening: a still, soft picture of the film's first frame. The monarch's wings fill with colour as the film arrives,
+   it flaps until somebody taps, then the fog opens from the monarch and the same frame starts to move. */
+(()=>{const R=document.documentElement,L=document.getElementById('load'),c=L.querySelector('canvas'),b=document.getElementById('begin'),v=document.getElementById('vHero');
+history.scrollRestoration='manual';const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,tall=innerWidth/innerHeight<1,name=tall?'follow':'hero',B='v3/';
+const S=window.START={p:0,q:0,begun:false,shown:false,app:false,poster:null,name,film:null};const sub=[];S.on=f=>S.begun?f():sub.push(f);
+/* the film itself, with a true progress */
+const av1=v.canPlayType('video/mp4; codecs="av01.0.08M.10"')!=='',use=u=>{v.src=u;v.load();if(S.begun)wake()};const wake=()=>v.play().then(()=>{if(!S.roll){v.pause();v.currentTime=0}}).catch(()=>{});let plain=B+'film/'+name+'.mp4';
+v.addEventListener('error',()=>{if(v.src&&!v.src.endsWith(plain))use(plain)});
+S.film=(async()=>{try{const r=await fetch(B+'film/'+name+(av1?'.av1.mp4':'.mp4'));if(!r.ok)throw 0;const n=+r.headers.get('content-length')||6e6,rd=r.body.getReader(),a=[];let got=0;for(;;){const{done,value}=await rd.read();if(done)break;a.push(value);got+=value.length;S.q=Math.min(.99,got/n)}use(URL.createObjectURL(new Blob(a,{type:'video/mp4'})))}catch{use(plain)}S.q=1})();
+/* the picture in fog */
+const g=c.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false}),T={},U={};let ok=false,had=false;
+const pic=(k,u)=>new Promise(r=>{const i=new Image;i.onload=()=>{if(g){const t=g.createTexture(),n=Object.keys(T).length;T[k]=n;g.activeTexture(g.TEXTURE0+n);g.bindTexture(g.TEXTURE_2D,t);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,true);g.texImage2D(g.TEXTURE_2D,0,g.RGB,g.RGB,g.UNSIGNED_BYTE,i);for(const[a,z]of[[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE],[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR]])g.texParameteri(g.TEXTURE_2D,a,z)}r(i)};i.onerror=()=>r(null);i.src=u});
+const VS='attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}',FS=`precision highp float;varying vec2 v;uniform sampler2D f,b,m;uniform vec2 k,o,ce,bd;uniform vec4 bx;uniform float g,r,fl,hm,as,va;
+void main(){vec2 q=(v-.5)*k+.5+o,w=vec2(v.x*as,v.y),cw=vec2(ce.x*as,ce.y);vec3 c=texture2D(b,q).rgb;
+ float al=1.;
+ if(hm>.5){// flap: every point of a wing turns around the body line, seen from behind and above
+  vec2 d=vec2((q.x-bd.x)*va,q.y-bd.y);d.x-=d.y*-.085;float si=sin(fl),co=max(cos(fl),.12),s=abs(d.x)/co;for(int i=0;i<3;i++)s=abs(d.x)*(1.-s*si*1.5)/co;
+  vec2 z=vec2(sign(d.x)*s,d.y-s*si*.62);z.x+=z.y*-.085;vec2 qq=vec2(z.x/va+bd.x,z.y+bd.y),mc=(qq-bx.xy)/bx.zw;
+  if(mc.x>0.&&mc.x<1.&&mc.y>0.&&mc.y<1.){vec3 M=texture2D(m,mc).rgb;float e=M.g,G=g*1.14-.02,fi=1.-smoothstep(G-.09,G,e),fr=exp(-pow((e-G+.03)/.045,2.))*M.r*(1.-smoothstep(.93,1.,g));
+   vec3 C=texture2D(f,qq).rgb;C*=1.+.30*si;c=mix(c,vec3(.93,.98,1.),M.b*(1.-fi)*.50);c=mix(c,C,M.r*fi);c+=vec3(1.,.52,.14)*fr*.62;if(r>0.)al=1.-M.r;}}
+ if(r>0.){float e=length(w-cw),R=min(1.,r*12.)*.34+r*(as<1.?1.7:2.4);al*=smoothstep(R-.62,R,e)*mix(1.,smoothstep(.17,.36,e),min(1.,r*11.));}
+ gl_FragColor=vec4(c*al,al);}`;
+if(g){const mk=(t,s)=>{const x=g.createShader(t);g.shaderSource(x,s);g.compileShader(x);if(!g.getShaderParameter(x,g.COMPILE_STATUS))console.error(g.getShaderInfoLog(x));return x},P=g.createProgram();g.attachShader(P,mk(g.VERTEX_SHADER,VS));g.attachShader(P,mk(g.FRAGMENT_SHADER,FS));g.linkProgram(P);g.useProgram(P);
+ g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),g.STATIC_DRAW);const a=g.getAttribLocation(P,'a');g.enableVertexAttribArray(a);g.vertexAttribPointer(a,2,g.FLOAT,false,0,0);for(const k of['f','b','m','k','o','ce','bd','bx','g','r','fl','hm','as','va'])U[k]=g.getUniformLocation(P,k)}
+const plate=getComputedStyle(L).backgroundImage.slice(5,-2);
+Promise.all([pic('f',B+'film/'+name+'.jpg').then(i=>S.poster=i),pic('b',plate),tall?pic('m',B+'img/wing-map.png'):0]).then(()=>{ok=!!g;had=true});
+let last=0,t=0,r=0,am=0,ph=0;const t0=performance.now(),ease=x=>x*x*(3-2*x);
+function draw(ms){if(S.gone)return;requestAnimationFrame(draw);const dt=Math.min(.05,(ms-last)/1000||.016),el=(ms-t0)/1000;last=ms;if(!RM)t+=dt;
+ const to=S.q>=1&&S.app?1:S.q*.96;if(had)S.p=Math.min(to,S.p+dt/1.9);
+ if(!S.can&&(S.p>=1||el>11)){S.can=true;L.classList.add('can');if(S.want)begin()}
+ if(S.shown){r=Math.min(1,r+dt/(RM?.4:1.5));if(!S.roll&&(r>.1||!g)){S.roll=true;if(v.src)v.play().catch(()=>{})}if(r>=1){S.gone=true;L.remove();g?.getExtension('WEBGL_lose_context')?.loseContext();return}}
+ if(!ok)return;const w=c.clientWidth,h=c.clientHeight,D=Math.min(devicePixelRatio||1,tall?2:1.25);if(c.width!==Math.round(w*D)||c.height!==Math.round(h*D)){c.width=Math.round(w*D);c.height=Math.round(h*D);g.viewport(0,0,c.width,c.height)}
+ const va=tall?9/16:16/9,ca=w/h;let kx=1,ky=1,oy=0;if(ca>va){ky=va/ca;oy=.5*(1-ky)*.55}else kx=ca/va;const bd=[.5231,.4],q=tall?[(bd[0]-.5)/kx+.5,(bd[1]-.5-oy)/ky+.5]:[.63,.43];
+ // wings at rest = the angle in the film, so the tap can hand over without a jump
+ am+=((S.begun||RM?0:1)-am)*(1-Math.exp(-dt*(S.begun?14:1.6)));ph+=dt*(3.1+1.1*Math.sin(t*.7));const fl=am*(.16+.62*Math.sin(ph)-.10*Math.cos(2*ph));
+ g.uniform1i(U.f,T.f);g.uniform1i(U.b,T.b);g.uniform1i(U.m,T.m??T.b);g.uniform2f(U.k,kx,ky);g.uniform2f(U.o,0,oy);g.uniform2f(U.ce,q[0],q[1]);g.uniform2f(U.bd,bd[0],bd[1]);g.uniform4f(U.bx,.37037,.328125,.324074,.161458);
+ for(const[k,x]of[['g',S.p],['r',S.shown?Math.max(.0001,ease(r)):0],['fl',fl],['hm',T.m!=null?1:0],['as',ca],['va',va]])g.uniform1f(U[k],x);
+ g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);g.drawArrays(g.TRIANGLE_STRIP,0,4)}
+requestAnimationFrame(draw);
+/* tap anywhere, the button, a key, or a first swipe */
+function begin(now){if(S.begun)return;if(!S.can&&!now){S.want=true;L.classList.add('want');return}S.begun=true;L.classList.add('off');if(v.src)wake();sub.forEach(f=>f());
+ const s0=performance.now(),go=()=>{const s=performance.now()-s0;if((S.live&&(Math.abs(am)<.03||RM||!tall))||s>900||now){S.shown=true;R.classList.remove('wait');dispatchEvent(new Event('resize'))}else requestAnimationFrame(go)};go()}
+S.begin=begin;L.addEventListener('click',()=>begin());addEventListener('wheel',()=>S.can&&begin(),{passive:true});let ty=null;L.addEventListener('touchstart',e=>ty=e.touches[0].clientY,{passive:true});L.addEventListener('touchmove',e=>{if(ty!=null&&Math.abs(e.touches[0].clientY-ty)>28)begin()},{passive:true});
+addEventListener('keydown',e=>{if(!S.begun&&(e.key==='Enter'||e.key===' '||e.key==='ArrowDown')){e.preventDefault();begin()}});
+})();
