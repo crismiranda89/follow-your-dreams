@@ -36,7 +36,7 @@ html:not(.wait) #load{background:none;pointer-events:none}
 #load .line i{display:block;height:100%;background:var(--monarch);transform:scaleX(0);transform-origin:0 0}
 #load>p{position:absolute;left:var(--pad);top:calc(max(14px,env(safe-area-inset-top)) + 11px);color:var(--ink);font-weight:600;font-size:17px;transition:opacity .5s}
 /* a Portuguese link never flashes English first */
-.ptw:not(.app) #load :is(p,.go){opacity:0}
+.ptw:not(.app) #load :is(p,.go,small){opacity:0}
 #load.can>p,#load.can .line{opacity:0}#load.want .line{height:8px}
 #load .go{pointer-events:auto;transition:background .6s,color .6s}
 #load:not(.can) .go{background:#c9d2d273;color:#0c191480;cursor:default}
@@ -48,18 +48,20 @@ nav.up{transform:translateY(-90px)}nav:focus-within{transform:none}
 nav:not(.dark){text-shadow:0 0 18px #06130d99,0 0 4px #06130d66}
 nav.dark{color:var(--ink)}
 nav a,nav button{padding:11px 14px;text-decoration:none;font-weight:600;font-size:17px}
-#hold{position:absolute;right:var(--pad);bottom:calc(var(--bar) + clamp(24px,4.6vh,48px));width:48px;height:48px;border-radius:50%;background:#0c1914a8;display:grid;place-items:center;z-index:3}
+#hold{position:absolute;right:var(--pad);bottom:calc(var(--bar) + clamp(24px,4.6vh,48px) + 28px);width:48px;height:48px;border-radius:50%;background:#0c1914a8;display:grid;place-items:center;z-index:3}
 #hold svg{width:18px;height:18px;fill:#fff}#hold .pl{display:none}.held #hold .pl{display:block}.held #hold .pa{display:none}
 
 /* dream */
 #dream{height:190vh;background:var(--forest)}
-.txt{position:absolute;left:var(--pad);bottom:calc(var(--bar) + clamp(24px,4.6vh,48px));z-index:2;display:flex;align-items:center;gap:24px;flex-wrap:wrap;padding-right:80px;text-shadow:0 1px 24px #04202399}
+.txt{position:absolute;left:var(--pad);bottom:calc(var(--bar) + clamp(24px,4.6vh,48px));z-index:2;display:flex;align-items:center;--g:24px;gap:var(--g);flex-wrap:wrap;padding-right:80px;text-shadow:0 1px 24px #04202399}
 .go{background:#fff;color:var(--ink);border-radius:999px;padding:14px 26px;text-decoration:none;font-weight:650;text-shadow:none;transition:background .25s}
 .go:hover{background:var(--monarch)}
+.txt small{flex-basis:100%;font-size:12px;line-height:16px;font-weight:500;opacity:.86;margin-top:calc(12px - var(--g))}
 .txt p{font-size:clamp(19px,1.6vw,27px);line-height:1.25;font-weight:600}
 .nogl #dream h1{position:absolute;clip-path:none;width:auto;height:auto;overflow:visible;top:12vh;left:var(--pad);font-size:9vw}
 
 .cap{position:absolute;left:var(--pad);right:var(--pad);top:9.6vh;z-index:2;text-align:center;font-weight:700;letter-spacing:-.05em;line-height:.93;font-size:14.6vw;text-wrap:balance;white-space:pre-line;opacity:0;pointer-events:none;text-shadow:0 2px 40px #06130d80,0 0 6px #06130d40}
+#cEnd{font-size:12vw}
 @media(min-aspect-ratio:1/1){.cap{display:none}}
 
 /* escape */
@@ -131,7 +133,7 @@ nav a,nav button{padding:11px 14px;text-decoration:none;font-weight:600;font-siz
 #close video{width:100%;height:100%;object-fit:cover;object-position:46% 52%;display:block}
 #close .vid:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#170d08,#170d08e0 7%,#170d0880 18%,#170d0830 28%,#170d0800 38%)}
 @media(max-aspect-ratio:1/1){
- .txt{gap:18px}.txt p{flex-basis:100%}
+ .txt{--g:18px}.txt p{flex-basis:100%}
  #price .inc{flex-basis:100%}
  #bar{flex-direction:column;gap:20px}#bar div{flex:none!important}
  #bar i{height:44px;border-radius:12px!important}
@@ -149,7 +151,7 @@ nav a,nav button{padding:11px 14px;text-decoration:none;font-weight:600;font-siz
 </style>
 </head>
 <body>
-<div id="load"><canvas aria-hidden="true"></canvas><div class="line"><i></i></div><p role="status" data-t="load">Loading the film</p><div class="txt"><p data-t="from">A 3-bedroom house near Guimarães, from&nbsp;€450,000</p><button class="go" id="begin" aria-disabled="true" data-t="explore">Explore</button></div></div>
+<div id="load"><canvas aria-hidden="true"></canvas><div class="line"><i></i></div><p role="status" data-t="load">Loading the film</p><div class="txt"><p data-t="from">A 3-bedroom house near Guimarães, from&nbsp;€450,000</p><button class="go" id="begin" aria-disabled="true" data-t="explore">Explore</button><small data-t="cgi">* Computer-generated images</small></div></div>
 <canvas id="fly" aria-hidden="true"></canvas>
 <nav><a href="#close" data-t="contact">Contact</a><button id="lang" lang="pt" aria-label="Português">PT</button></nav>
 <main>
@@ -157,8 +159,8 @@ nav a,nav button{padding:11px 14px;text-decoration:none;font-weight:600;font-siz
 <section id="dream" data-tone="light"><div class="pin">
   <video id="vHero" muted playsinline loop preload="auto" aria-hidden="true"></video><canvas id="cHero" aria-hidden="true"></canvas>
   <h1 class="sr" data-t="dream">Follow your dreams</h1>
-  <p class="cap" id="cMat" data-t="mat">Choose your materials</p><p class="cap" id="cEnd" aria-hidden="true">Follow your dreams</p>
-  <div class="txt"><p data-t="from">A 3-bedroom house near Guimarães, from&nbsp;€450,000</p><a class="go" href="#escape" data-t="explore">Explore</a></div>
+  <p class="cap" id="cMat" data-t="mat">Choose your materials</p><p class="cap" id="cEnd" data-t="end">Live the reality you deserve</p>
+  <div class="txt"><p data-t="from">A 3-bedroom house near Guimarães, from&nbsp;€450,000</p><a class="go" href="#escape" data-t="explore">Explore</a><small data-t="cgi">* Computer-generated images</small></div>
   <button id="hold" aria-label="Pause the film"><svg class="pa" viewBox="0 0 18 18"><path d="M3 1h4v16H3zM11 1h4v16h-4z"/></svg><svg class="pl" viewBox="0 0 18 18"><path d="M4 1l12 8-12 8z"/></svg></button>
 </div></section>
 
@@ -198,7 +200,7 @@ the castle</span></div>
 </div></section>
 
 <section id="close" data-tone="light">
-  <div class="words"><h2 data-t="close">Make it yours</h2><p data-t="flex">We are flexible. Contact us for more details.</p><span class="ph" data-t="ph">Phone and email go here</span><p class="mock" data-t="mock">A mockup to collect opinions. Not an offer for sale yet.</p><p class="mock"><a href="credits.html" data-t="cred">Credits</a></p></div>
+  <div class="words"><h2 data-t="close">Make it yours</h2><p data-t="flex">We are flexible. Contact us for more details.</p><span class="ph" data-t="ph">Phone and email go here</span><p class="mock" data-t="mock">A mockup to collect opinions. Not an offer for sale yet.</p><p class="mock" data-t="cgi">* Computer-generated images</p><p class="mock"><a href="credits.html" data-t="cred">Credits</a></p></div>
   <div class="vid"><video id="vEnd" muted playsinline preload="none" aria-hidden="true"></video></div>
 </section>
 </main>
