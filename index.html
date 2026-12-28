@@ -71,6 +71,7 @@ nav a,nav button{padding:11px 14px;text-decoration:none;font-weight:600;font-siz
 #photo img{width:100%;height:100%;object-fit:cover;display:block}
 #ring{position:absolute;left:0;top:0;width:76px;height:76px;margin:-38px;border-radius:50%;border:3px solid #fff;opacity:0}
 #escape h2{position:absolute;left:var(--pad);top:clamp(76px,12vh,130px);max-width:9.5em;text-shadow:0 2px 50px #0b2415b0}
+.lab,#ring,#escape h2{will-change:transform,opacity}
 .lab{position:absolute;left:0;top:0;white-space:nowrap;opacity:0;line-height:1.1;pointer-events:none;text-shadow:0 0 16px var(--forest),0 0 5px var(--forest)}
 .lab b{display:block;font-weight:650;font-size:clamp(34px,4.3vw,74px);letter-spacing:-.045em;line-height:.95}
 .lab span{font-size:clamp(15px,1.25vw,21px);color:#e4ede7}
@@ -135,17 +136,22 @@ nav a,nav button{padding:11px 14px;text-decoration:none;font-weight:600;font-siz
 @media(max-aspect-ratio:1/1){
  .txt{--g:18px}.txt p{flex-basis:100%}
  #price .inc{flex-basis:100%}
- #bar{flex-direction:column;gap:20px}#bar div{flex:none!important}
- #bar i{height:44px;border-radius:12px!important}
+ #bar{flex-direction:column;gap:clamp(8px,1.7vh,20px);margin-top:clamp(20px,3.6vh,40px)}#bar div{flex:none!important}
+ #bar i{height:clamp(20px,3.7vh,44px);border-radius:12px!important}#bar b{margin-top:7px}#bar span{margin-top:1px}#price .note{margin-top:clamp(12px,2.2vh,24px)}
+ #price .row{min-height:calc(100svh - clamp(150px,27vh,280px) - 15.6vw - clamp(32px,5vh,60px));align-content:flex-start}#pay{margin-top:40px}
  #bar div i{width:var(--w)}
  #tag{bottom:auto;top:clamp(210px,32vh,300px);right:auto;left:var(--pad)}
- #close{grid-template-columns:1fr;grid-template-rows:auto 1fr;align-items:stretch;min-height:118vh}#close .words{padding:96px var(--pad) 26px}#close .vid{height:auto;min-height:120vw}#close video{position:absolute;inset:0}
+ #close{grid-template-columns:1fr;grid-template-rows:auto 1fr;align-items:stretch}#close .words{padding:96px var(--pad) 26px}#close .vid{height:auto}#close video{position:absolute;inset:0}
  #close .vid:after{background:linear-gradient(180deg,var(--ember),#170d0800 24%)}
- #photo{height:100%}#ring{width:60px;height:60px;margin:-30px}#clock{top:auto;bottom:calc(var(--bar) + clamp(30px,6vh,64px))}
- #lG span{white-space:pre-line}#lG{line-height:1.2}
+ #photo{height:100%}#ring{width:50px;height:50px;margin:-25px}#clock{top:auto;bottom:calc(var(--bar) + clamp(30px,6vh,64px))}
+ .pick button{padding-left:clamp(9px,4.4vw,20px);padding-right:clamp(9px,4.4vw,20px);font-size:clamp(13px,3.75vw,16px);white-space:nowrap}
  #escape h2{font-size:14vw;top:18.5vh}#pool h2,#price h2,#close h2{font-size:14.4vw}#build h2{font-size:16vw}
  #build .note{bottom:calc(var(--bar) + 88px);font-size:15px}
  nav{right:6px}
+ #fly{right:auto;bottom:auto;transform-origin:0 0;will-change:transform}
+ /* a blurred glass pill over a moving picture costs too much on a phone */
+ .pick{-webkit-backdrop-filter:none;backdrop-filter:none}#pool .pick{background:#10241bb3}
+ #close{min-height:100svh}#close .vid{min-height:0}
 }
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
 </style>
@@ -172,7 +178,7 @@ nav a,nav button{padding:11px 14px;text-decoration:none;font-weight:600;font-siz
   <div class="lab" id="lG"><b>20 min</b><span data-t="lg">Guimarães,
 the castle</span></div>
   <div class="lab" id="lB"><b>29 min</b><span data-t="lb">Braga, the cathedral</span></div>
-  <div class="lab" id="lP"><b>34 min</b><span data-t="lp">Porto, Estádio do Dragão</span></div>
+  <div class="lab" id="lP"><b>34 min</b><span data-t="lp">Porto, Sá Carneiro airport</span></div>
   <div class="lab geo" id="lSea" data-t="sea">Atlantic</div>
   <div id="clock"><b><span id="mins" style="color:inherit">0</span></b><span data-t="clock">minutes by car</span></div>
   <p class="osm">© <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap contributors</a></p>
