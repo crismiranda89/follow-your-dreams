@@ -28,7 +28,7 @@ const raw=t=>{t.colorSpace=T.NoColorSpace;t.minFilter=t.magFilter=T.LinearFilter
 /* ---------- 1. the film, with the title standing behind the trees and the roof ---------- */
 const vH=$('#vHero');let hero;
 // moments of the two upright films, in seconds: first line out, materials line, through the door, darker behind the text, end line, where the quiet loop starts. ?film=house shows the second one
-const F={follow:{title:[2,2.45],mat:[2.5,4.5],in:[6.9375,7.25],dk:[7.25,8.25],line:11.1625,loop:11.0625},house:{title:[2.896,3.354],mat:[3.417,5.3],in:[7.458,7.854],dk:[6.658,7.558],line:14.062,loop:16.5208}}[ST.name==='house'?'house':'follow'];let fin=false;if(tall){vH.loop=false;vH.addEventListener('ended',()=>{vH.currentTime=F.loop;vH.play().catch(()=>{})})}
+const F={follow:{title:[2,2.45],mat:[2.5,4.5],in:[6.9375,7.25],dk:[7.25,8.25],line:11.1625,loop:14.5},house:{title:[2.896,3.354],mat:[3.417,5.3],in:[7.458,7.854],dk:[6.658,7.558],line:14.062,loop:16.5208}}[ST.name==='house'?'house':'follow'];let fin=false;if(tall){vH.loop=false;vH.addEventListener('ended',()=>{vH.currentTime=F.loop;vH.play().catch(()=>{})})}
 function heroInit(){const c=$('#cHero'),r=gl(c,{alpha:false,antialias:false});if(tall)r.D=2160;r.outputColorSpace=T.LinearSRGBColorSpace;
  const tc=document.createElement('canvas'),tt=raw(new T.CanvasTexture(tc)),u={f:{value:raw(new T.VideoTexture(vH))},t:{value:tt},k:{value:new T.Vector2(1,1)},o:{value:new T.Vector2},hz:{value:.37},p:{value:0},ti:{value:1},sk:{value:1},dk:{value:0}};
  const vt=u.f.value,po=raw(new T.Texture());let vl=false,fresh=true,was='';const rv='requestVideoFrameCallback'in vH,vf=()=>{vl=fresh=true;if(rv)vH.requestVideoFrameCallback(vf)};rv?vH.requestVideoFrameCallback(vf):vH.addEventListener('timeupdate',vf);
