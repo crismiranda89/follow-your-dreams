@@ -5,7 +5,7 @@ const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,root=document.do
 let W=innerWidth,H=innerHeight,tall=W/H<1,DPR=Math.min(devicePixelRatio||1,2),sy=scrollY,now=0,held=false;
 
 /* ---------- words ---------- */
-const PT={load:'A carregar o filme',contact:'Contacto',mat:'Escolha os seus materiais',cred:'Créditos',cgi:'* Imagens geradas por computador',end:'Até se sentir em casa',dream:'Siga os seus sonhos',from:'Moradia T3 perto de Guimarães, desde\u00a0450\u00a0000\u00a0€',explore:'Explorar',again:'Ver de novo',escape:'Um refúgio verde, sem isolamento',lg:'Guimarães,\no castelo',lb:'Braga, a Sé',lp:'Aeroporto Sá Carneiro',sea:'Atlântico',clock:'minutos de carro',garden:'O jardim está incluído',pool:'Junte a piscina',pg:'Jardim',pp:'Piscina, + 50 000 €',sg:'Com o jardim',sp:'Jardim e piscina',inc:'Três quartos, duas casas de banho e 109 m² úteis, em 1 000 m² de terreno. Ar condicionado por condutas, cozinha equipada e jardim plantado incluídos.',pay:'Pague à medida que se constrói',paynote:'Um exemplo. A divisão real é combinada consigo.',bnote:'Datas de exemplo e um modelo desenhado. As filmagens reais da obra entram aqui.',close:'Pode ser sua',flex:'Somos flexíveis. Contacte-nos para mais detalhes.',ph:'Telefone e email entram aqui',mock:'Uma maqueta para recolher opiniões. Ainda não é uma proposta de venda.'};
+const PT={load:'A carregar o filme',contact:'Contacto',mat:'Escolha os seus materiais',cred:'Créditos',cgi:'* Imagens geradas por computador',end:'Até se sentir em casa',dream:'Siga os seus sonhos',from:'Moradia T3 perto de Guimarães, desde\u00a0450\u00a0000\u00a0€',explore:'Explorar',again:'Ver de novo',escape:'Um refúgio verde, sem isolamento',lg:'Guimarães,\no castelo',lb:'Braga, a Sé',lp:'Aeroporto Sá Carneiro',sea:'Atlântico',clock:'minutos de carro',garden:'Escolha o seu jardim',pool:'Junte a piscina',pg:'Jardim',pp:'Piscina +50 000 €',sg:'Com o jardim',sp:'Jardim e piscina',inc:'Três quartos, duas casas de banho e 109 m² úteis, em 1 000 m² de terreno. O preço inclui ar condicionado por condutas, cozinha equipada e um jardim à escolha entre os socalcos do Porto e os pátios de Vila Flor. Em alternativa, a piscina custa mais 50 000 €.',pay:'Pague à medida que se constrói',paynote:'Um exemplo. A divisão real é combinada consigo.',bnote:'Datas de exemplo e um modelo desenhado. As filmagens reais da obra entram aqui.',close:'Pode ser sua',flex:'Somos flexíveis. Contacte-nos para mais detalhes.',ph:'Telefone e email entram aqui',mock:'Uma maqueta para recolher opiniões. Ainda não é uma proposta de venda.'};
 const EN={};$$('[data-t]').forEach(e=>EN[e.dataset.t]=e.textContent);
 const STAGE=[['Foundations','Fundações',1],['Walls','Paredes',21],['Roof','Telhado',70],['Windows','Janelas',105],['Finishes','Acabamentos',154],['Your keys','As chaves',212]];
 const PAY=[[.02,'to reserve','na reserva','#f7b267'],[.18,'at the contract','no contrato','#ff8a1a'],[.5,'in steps, as the house grows','por fases, com a obra','#d9620a'],[.3,'with the keys','com as chaves','#0c1914']];
@@ -91,15 +91,23 @@ async function mapInit(){const d=await(await fetch(B+'data/map.json')).json(),c=
   r.render(s,cam)};await r.compileAsync(s,cam);for(const M of[34,1])map.draw(M,1)}
 
 /* ---------- 3. garden to pool ---------- */
-const vP=$('#vPool');let pool;
-async function poolInit(){const c=$('#cPool'),r=gl(c,{alpha:false,antialias:false});r.outputColorSpace=T.LinearSRGBColorSpace;const g=await img(B+'img/garden.jpg'),gt=raw(new T.Texture(g)),va=tall?16/27:16/9;gt.needsUpdate=true;
+const vP=$('#vPool');let pool,gardenStyle=0;
+function gardenCaption(){
+ const labels=pt?['Socalcos do Porto','Pátios de Vila Flor']:['Porto terraces','Vila Flor patios'];
+ $('#gardenName').textContent=labels[gardenStyle]+(pt?' · Incluído no preço':' · Included in the price');
+ $$('.gardens').forEach(e=>e.setAttribute('aria-label',pt?'Jardim ou piscina':'Garden or pool'));
+ $$('[data-garden]').forEach(e=>e.setAttribute('aria-label',labels[+e.dataset.garden]+(pt?', incluído':', included')));
+}
+async function poolInit(){const c=$('#cPool'),r=gl(c,{alpha:false,antialias:false});r.outputColorSpace=T.LinearSRGBColorSpace;const gardens=await Promise.all(['porto-oak','vila-flor'].map(async name=>{
+  const g=await img(B+'img/'+name+(tall?'-look.jpg':'-air.jpg')),tex=raw(new T.Texture(g));tex.needsUpdate=true;return tex
+ })),gt=gardens[gardenStyle],va=tall?16/27:16/9;
  const u={g:{value:gt},f:{value:raw(new T.VideoTexture(vP))},kg:{value:new T.Vector2(1,1)},kf:{value:new T.Vector2(1,1)},as:{value:1},at:{value:new T.Vector2(.5,.4)},R:{value:0},time:{value:0},z:{value:1}};
  const s=quad(`uniform sampler2D g,f;uniform vec2 kg,kf,at;uniform float as,R,time,z;
  void main(){vec2 a=vec2(as,1.),d=(v-at)*a;float r=length(d),an=atan(d.y,d.x),q=r-R+.012*sin(an*5.+time*1.3)*min(1.,R*4.),on=smoothstep(0.,.05,R)*(1.-smoothstep(1.7,2.2,R));vec2 n=r>1e-4?d/r:vec2(0.);
  float w=sin(q*58.)*exp(-abs(q)*9.)*on;vec2 o=n*w*.034/a;
  vec3 A=texture2D(g,((v-.5)*z+o)*kg+.5).rgb,P=texture2D(f,((v-.5)+o)*kf+.5).rgb;float m=1.-smoothstep(-.012,.012,q);m*=step(.0005,R);
  vec3 c=mix(A,P,m);float rim=exp(-abs(q)*46.)*on;c+=vec3(.55,.85,.85)*rim*.42+vec3(.5,.8,.8)*max(0.,w)*.16;gl_FragColor=vec4(c,1.);}`,u);
- pool={r,c,u,draw(R,x,y,p){const[w,h]=fit(r,c),ca=w/h,cov=(k,a)=>ca>a?k.set(1,a/ca):k.set(ca/a,1);cov(u.kg.value,16/9);cov(u.kf.value,va);u.as.value=ca;u.at.value.set(x/w,1-y/h);u.R.value=R*(ca>1?ca*1.25:1.35);u.time.value=RM?0:now;u.z.value=1-.07*p;r.render(s,cam0)}};await r.compileAsync(s,cam0);pool.draw(.01,9,9,0)}
+ pool={r,c,u,draw(R,x,y,p){const[w,h]=fit(r,c),ca=w/h,cov=(k,a)=>ca>a?k.set(1,a/ca):k.set(ca/a,1);u.g.value=gardens[gardenStyle];const picture=u.g.value.image;cov(u.kg.value,picture.width/picture.height);cov(u.kf.value,va);u.as.value=ca;u.at.value.set(x/w,1-y/h);u.R.value=R*(ca>1?ca*1.25:1.35);u.time.value=RM?0:now;u.z.value=1-.07*p;r.render(s,cam0)}};await r.compileAsync(s,cam0);pool.draw(.01,9,9,0)}
 
 /* ---------- 5. the house, built by scrolling ---------- */
 let house;
@@ -143,11 +151,12 @@ async function monInit(){const[g,U,L,A]=await Promise.all([glb(B+'data/monarch.g
 
 /* ---------- choice and price ---------- */
 let choice=0,shown=450000,tagShown=450000;
-function words(){root.lang=pt?'pt':'en';$$('[data-t]').forEach(e=>e.textContent=tx(e.dataset.t));$('#lang').textContent=pt?'EN':'PT';$('#lang').lang=pt?'en':'pt';$('#lang').ariaLabel=pt?'English':'Português';document.title=tx('dream');lastStage=-1;bar(true);$('#total').textContent=$('#total').dataset.v=eur(450000+50000*choice);$('#tag').dataset.v='';measure()}
+function words(){gardenCaption();root.lang=pt?'pt':'en';$$('[data-t]').forEach(e=>e.textContent=tx(e.dataset.t));$('#lang').textContent=pt?'EN':'PT';$('#lang').lang=pt?'en':'pt';$('#lang').ariaLabel=pt?'English':'Português';document.title=tx('dream');lastStage=-1;bar(true);$('#total').textContent=$('#total').dataset.v=eur(450000+50000*choice);$('#tag').dataset.v='';measure()}
 function bar(make){const e=$('#bar');if(make)e.innerHTML=PAY.map((p,i)=>`<div style="flex:${[.9,1.5,3.2,2.1][i]};--w:${[12,36,100,60][i]}%"><i><u style="background:${p[3]}"></u></i><b></b><span>${p[pt?2:1]}</span></div>`).join('');$$('#bar b').forEach((b,i)=>b.textContent=eur(PAY[i][0]*shown))}
-function setChoice(c){choice=c;$$('[data-set]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.set===c))}
-$$('[data-set]').forEach(b=>b.onclick=()=>setChoice(+b.dataset.set));
-$$('[data-pick]').forEach(b=>b.onclick=()=>{const c=+b.dataset.pick;setChoice(c);if(steps())return go(c?4:3);const s=S.pool;scrollTo({top:s.t+(s.h-H)*(c?.86:.16),behavior:RM?'auto':'smooth'})});
+function selected(b,isPool){return b.hasAttribute('data-garden')?!isPool&&+b.dataset.garden===gardenStyle:!!isPool}
+function setChoice(c,b){if(b?.hasAttribute('data-garden'))gardenStyle=+b.dataset.garden;choice=c;gardenCaption();$$('[data-set]').forEach(el=>el.setAttribute('aria-pressed',selected(el,c)))}
+$$('[data-set]').forEach(b=>b.onclick=()=>setChoice(+b.dataset.set,b));
+$$('[data-pick]').forEach(b=>b.onclick=()=>{const c=+b.dataset.pick;setChoice(c,b);if(steps())return go(c?4:3);const s=S.pool;scrollTo({top:s.t+(s.h-H)*(c?.86:.16),behavior:RM?'auto':'smooth'})});
 $('#dream .go').onclick=e=>{e.preventDefault();if(steps())return go(1);scrollTo({top:S.escape.t,behavior:RM?'auto':'smooth'})};
 $('nav a').onclick=e=>{if(!steps())return;e.preventDefault();const y=Math.min(S.close.t,P[P.length-1].y),i=P.findIndex(q=>q.y>=y-2);way.legs=[];way.i=i;scrollTo(0,sy=P[i].y);buzz(22)};
 $('#lang').onclick=()=>{pt=!pt;words();try{localStorage.casaLang=pt?'pt':'en'}catch{}};
@@ -194,6 +203,7 @@ function goal(){const w=RM?0:1,n=now;let x,y,s,sit=false,f=FLY,u=UPV,gone=false,
   if(y<-s||y>H+s){sit=false;y=cl(y,H*.2,H*.8)}}
  else if(mid<S.build.t+S.build.h){const a=n*.55*w+pb*9,rx=tall?W*.33:W*.21,cx=tall?W*.5:W*.63,cy=H*(tall?.54:.52);x=cx+rx*Math.cos(a);y=cy+H*.12*Math.sin(a)-H*.05;s=(tall?W*.13:W*.055)*(1+.34*Math.sin(a));f=FLY}
  else{const r={left:0,width:W,top:S.close.vt-sy,height:S.close.vh};if(!tall){r.left=W-vE.offsetWidth;r.width=vE.offsetWidth}x=r.left+r.width*.47;y=r.top+r.height*.33;s=tall?52:70;gone=ended||r.top<H*.6;if(mid>S.close.t+S.close.h)y=H*.4}
+ if(mid>=S.escape.t)gone=true; // the drawn monarch only flies over the wide opening film
  if(tall&&pd<1.4&&mid<S.escape.t+H){gone=true;x=W*.52;y=H*(.57-Math.max(0,pd-.9));s=W*.34}
  const q=performance.now()/1000-tap.t;if(q<1.7&&!gone){const k=q<1.2?1:1-ss(1.2,1.7,q);x=mix(x,tap.x,k*.92);y=mix(y,tap.y-s*.12,k*.92);if(k>.3){sit=false;f=FLY;u=UPV}}
  return Object.assign(tg,{x,y,s,sit,f,u,gone,open})}
@@ -216,7 +226,7 @@ function frame(ms){requestAnimationFrame(frame);const dt=Math.min(.05,(ms-last)/
   $('#clock').style.opacity=ss(.29,.33,p);$('.osm').style.opacity=ss(.29,.33,p);const mi=Math.round(M);if($('#mins').textContent!=mi)$('#mins').textContent=mi;const a=map.at('porto',M);headXY=map.xy(...a)}
  if(!seen('escape',H*.3)&&vX.isConnected)play(vX,false);
  // 3
- const pv=seen('pool',H*.4);play(vP,pv&&pr('pool')>(steps()?.1:.2));touch=[W*(tall?.60:.615),H*(tall?.60:.56)];if(pv&&pool){const p=pr('pool'),R=ss(.38,.74,p),on=p>.5;pool.draw(R,touch[0],touch[1],p);$('#hG').className=p>.44?'off':'';$('#hP').className=on?'':'off';$$('[data-pick]').forEach(b=>b.setAttribute('aria-pressed',(+b.dataset.pick===1)===on));tagShown=450000+50000*ss(.44,.62,p);const v=eur(Math.round(tagShown/1000)*1000);if($('#tag').dataset.v!==v){$('#tag').dataset.v=v;$('#tag').textContent=v}}
+ const pv=seen('pool',H*.4);play(vP,pv&&pr('pool')>(steps()?.1:.2));touch=[W*(tall?.60:.615),H*(tall?.60:.56)];if(pv&&pool){const p=pr('pool'),R=ss(.38,.74,p),on=p>.5;pool.draw(R,touch[0],touch[1],p);$('#gardenName').hidden=p>.44;$('#hG').className=p>.44?'off':'';$('#hP').className=on?'':'off';$$('[data-pick]').forEach(b=>b.setAttribute('aria-pressed',selected(b,on)));tagShown=450000+50000*ss(.44,.62,p);const v=eur(Math.round(tagShown/1000)*1000);if($('#tag').dataset.v!==v){$('#tag').dataset.v=v;$('#tag').textContent=v}}
  // 4
  if(seen('price')){const to=450000+50000*choice;shown=Math.abs(shown-to)<60?to:mix(shown,to,1-Math.exp(-dt*7));const v=eur(shown===to?to:Math.round(shown/100)*100);if($('#total').dataset.v!==v){$('#total').dataset.v=v;$('#total').textContent=v;bar()}const q=$('#bar').getBoundingClientRect(),z=cl((H*.96-q.top)/(H*.62))*4.2;$$('#bar u').forEach((e,i)=>e.style.transform=`scaleX(${ss(0,1,z-i)})`)}
  // 5
