@@ -62,17 +62,18 @@ nav a,nav button{padding:11px 14px;text-decoration:none;font-weight:600;font-siz
 
 .cap{position:absolute;left:var(--pad);right:var(--pad);top:9.6vh;z-index:2;text-align:center;font-weight:700;letter-spacing:-.05em;line-height:.93;font-size:14.6vw;text-wrap:balance;white-space:pre-line;opacity:0;pointer-events:none;text-shadow:0 2px 40px #06130d80,0 0 6px #06130d40}
 #cEnd{font-size:12vw}
-/* the film once more: shows when the monarch sits on the flower */
-#again{display:inline-flex;align-items:center;gap:8px;background:#0c1914a8;border-radius:999px;padding:14px 18px 14px 15px;font-weight:600;text-shadow:none;white-space:nowrap;opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s}
-.fin #again{opacity:1;visibility:visible;transition:opacity .5s .5s}
-#again svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* the kitchen: the button shows when the monarch sits on a flower, not while it flies */
+#kit{display:inline-flex;align-items:center;gap:8px;background:#0c1914a8;border-radius:999px;padding:14px 18px;font-weight:600;text-shadow:none;white-space:nowrap;opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s}
+.fin #kit{opacity:1;visibility:visible;transition:opacity .5s .5s}
+#vKit{pointer-events:none}.nogl #kit{display:none}
+.kit:not(.kin) #dream :is(.go,#kit){opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
 /* phones: during the film no buttons; Explore comes in the living room, and the pause button goes there */
 @media(max-aspect-ratio:1/1){html:not(.fin):not(.nogl) #dream .go{opacity:0;visibility:hidden}#dream .go{transition:background .25s,opacity .5s .3s}.fin #hold{display:none}.fin .txt{padding-right:0}}
 #dream canvas,#dream video{transition:opacity .28s}#dream.again :is(canvas,video,.cap){opacity:0!important}#dream.again .cap{transition:opacity .28s}
-@media(min-aspect-ratio:1/1){.cap,#again{display:none}}
+@media(min-aspect-ratio:1/1){.cap,#kit{display:none}}
 /* small phones: always one row, so the words never move when the button comes */
-@media(max-width:400px){.txt{padding-right:70px}#again{gap:6px;padding:14px 13px 14px 11px;font-size:16px}}
-@media(max-width:350px){#again{padding:14px 15px}#again span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media(max-width:400px){.txt{padding-right:70px}#kit{gap:6px;padding:14px 14px;font-size:16px}}
+@media(max-width:350px){#kit,#dream .go{padding-left:14px;padding-right:14px;font-size:15px}}
 
 /* escape */
 #escape{height:680vh;background:var(--forest)}
@@ -178,10 +179,10 @@ nav a,nav button{padding:11px 14px;text-decoration:none;font-weight:600;font-siz
 <main>
 
 <section id="dream" data-tone="light"><div class="pin">
-  <video id="vHero" muted playsinline loop preload="auto" aria-hidden="true"></video><canvas id="cHero" aria-hidden="true"></canvas>
+  <video id="vHero" muted playsinline loop preload="auto" aria-hidden="true"></video><video id="vKit" muted playsinline preload="none" aria-hidden="true"></video><canvas id="cHero" aria-hidden="true"></canvas>
   <h1 class="sr" data-t="dream">Follow your dreams</h1>
   <p class="cap" id="cMat" data-t="mat">Choose your materials</p><p class="cap" id="cEnd" data-t="end">Until they feel like home</p>
-  <div class="txt"><p data-t="from">A 3-bedroom house near Guimarães, from&nbsp;€450,000</p><a class="go" href="#escape" data-t="where">Where it is</a><button id="again"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3.4 6.2A6.4 6.4 0 1 1 2.6 9.6M3 2.4v4h4"/></svg><span data-t="again">Watch again</span></button><small data-t="cgi">* Computer-generated images</small></div>
+  <div class="txt"><p data-t="from">A 3-bedroom house near Guimarães, from&nbsp;€450,000</p><a class="go" href="#escape" data-t="where">Where it is</a><button id="kit" data-t="kitchen">Explore kitchen</button><small data-t="cgi">* Computer-generated images</small></div>
   <button id="hold" aria-label="Pause the film"><svg class="pa" viewBox="0 0 18 18"><path d="M3 1h4v16H3zM11 1h4v16h-4z"/></svg><svg class="pl" viewBox="0 0 18 18"><path d="M4 1l12 8-12 8z"/></svg></button>
 </div></section>
 
