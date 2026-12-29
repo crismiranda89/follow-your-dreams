@@ -65,7 +65,15 @@ nav a,nav button{padding:11px 14px;text-decoration:none;font-weight:600;font-siz
 /* the kitchen: the button shows when the monarch sits on a flower, not while it flies */
 #kit{display:inline-flex;align-items:center;gap:8px;background:#0c1914a8;border-radius:999px;padding:14px 18px;font-weight:600;text-shadow:none;white-space:nowrap;opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s}
 .fin #kit{opacity:1;visibility:visible;transition:opacity .5s .5s}
-#vKit{pointer-events:none}.nogl #kit{display:none}
+#vKit,#vKitW{pointer-events:none}
+/* colours of the kitchen: they come after the change has been shown once */
+#fronts{display:none}
+@media(max-aspect-ratio:1/1){#fronts{display:flex;position:absolute;left:0;bottom:100%;margin-bottom:14px;background:#0c1914a8;border-radius:999px;padding:4px;opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}.kco #fronts{opacity:1;visibility:visible;transition:opacity .5s}.nogl #fronts{display:none}}
+#fronts button{display:flex;align-items:center;gap:9px;min-height:44px;padding:0 16px 0 9px;border-radius:999px;font-size:16px;font-weight:600;text-shadow:none;transition:background .25s}
+#fronts button[aria-pressed=true]{background:#ffffff2e}
+#fronts i{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #ffffff59}
+#fronts button[aria-pressed=true] i{box-shadow:0 0 0 2px #fff}
+.nogl #kit{display:none}
 .kit:not(.kin) #dream :is(.go,#kit){opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
 /* phones: during the film no buttons; Explore comes in the living room, and the pause button goes there */
 @media(max-aspect-ratio:1/1){html:not(.fin):not(.nogl) #dream .go{opacity:0;visibility:hidden}#dream .go{transition:background .25s,opacity .5s .3s}.fin #hold{display:none}.fin .txt{padding-right:0}}
@@ -179,10 +187,10 @@ nav a,nav button{padding:11px 14px;text-decoration:none;font-weight:600;font-siz
 <main>
 
 <section id="dream" data-tone="light"><div class="pin">
-  <video id="vHero" muted playsinline loop preload="auto" aria-hidden="true"></video><video id="vKit" muted playsinline preload="none" aria-hidden="true"></video><canvas id="cHero" aria-hidden="true"></canvas>
+  <video id="vHero" muted playsinline loop preload="auto" aria-hidden="true"></video><video id="vKit" muted playsinline preload="none" aria-hidden="true"></video><video id="vKitW" muted playsinline preload="none" aria-hidden="true"></video><canvas id="cHero" aria-hidden="true"></canvas>
   <h1 class="sr" data-t="dream">Follow your dreams</h1>
   <p class="cap" id="cMat" data-t="mat">Choose your materials</p><p class="cap" id="cEnd" data-t="end">Until they feel like home</p>
-  <div class="txt"><p data-t="from">A 3-bedroom house near Guimarães, from&nbsp;€450,000</p><a class="go" href="#escape" data-t="where">Where it is</a><button id="kit" data-t="kitchen">Explore kitchen</button><small data-t="cgi">* Computer-generated images</small></div>
+  <div class="txt"><div id="fronts" role="group" aria-label="Kitchen colour"><button data-c="green" aria-pressed="true"><i style="background:#718a62"></i><span data-t="green">Green</span></button><button data-c="white" aria-pressed="false"><i style="background:#e9e4da"></i><span data-t="white">White</span></button></div><p data-t="from">A 3-bedroom house near Guimarães, from&nbsp;€450,000</p><a class="go" href="#escape" data-t="where">Where it is</a><button id="kit" data-t="kitchen">Explore kitchen</button><small data-t="cgi">* Computer-generated images</small></div>
   <button id="hold" aria-label="Pause the film"><svg class="pa" viewBox="0 0 18 18"><path d="M3 1h4v16H3zM11 1h4v16h-4z"/></svg><svg class="pl" viewBox="0 0 18 18"><path d="M4 1l12 8-12 8z"/></svg></button>
 </div></section>
 
