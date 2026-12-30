@@ -269,13 +269,17 @@ const ss2=x=>x<.5?2*x*x*.5+x*.5:1-(1-x)*(1-x)*.5-(1-x)*.5;
 /* ---------- start ---------- */
 try{const q=new URLSearchParams(location.search).get('lang')||localStorage.casaLang;pt=q==='pt'}catch{}
 setChoice(0);words();measure();addEventListener('resize',measure);addEventListener('load',measure);new ResizeObserver(measure).observe($('main'));
-let rest=false;const vR=$('#vRoom'),RL=18.5,CB=16.2;vR.addEventListener('ended',()=>{vR.currentTime=RL;vR.play().catch(()=>{})}); // RL: the end repeats from here; CB: the line comes in
-function more(){if(rest)return;rest=true;if(tall){srcs(vR,'bedroom');vR.preload='auto';if(RM)vR.addEventListener('loadedmetadata',()=>vR.currentTime=RL,{once:true})}srcs(vG,tall?'garden-up':'garden');vG.preload='auto';srcs(vP,tall?'pool-door-up':'pool-door');vP.preload='auto';if(RM)vP.addEventListener('loadedmetadata',()=>vP.currentTime=KP,{once:true});srcs(vF,'fireplace');srcs(vE,'end');vE.preload='auto'}
-ST.film.then(more);ST.on(()=>{more();if(/iP(hone|ad|od)/.test(navigator.userAgent))for(const v of[vR,vG,vP,vE])if(v.isConnected&&!RM)v.play().catch(()=>{})});
+const vR=$('#vRoom'),RL=18.5,CB=16.2;vR.addEventListener('ended',()=>{vR.currentTime=RL;vR.play().catch(()=>{})}); // RL: the end repeats from here; CB: the line comes in
+// the later films come one by one, each when the visitor gets near it, and none before the opening film has all arrived (unless its screen is already in view)
+const iOS=/iP(hone|ad|od)/.test(navigator.userAgent),here=v=>v.readyState>3||v.networkState===1&&v.readyState>1,LATE=[[vR,()=>tall&&'bedroom','room',2.5,RL],[vG,()=>tall?'garden-up':'garden','pool',3.2],[vP,()=>tall?'pool-door-up':'pool-door','pool',3.2,KP,vG],[vF,()=>'fireplace','own',3],[vE,()=>'end','close',2.5]];
+function later(){if(!ST.begun)return;for(const l of LATE){const[v,n,id,far,still,after]=l;if(l.ok||!n()||!S[id])continue;const d=S[id].t-sy;if(d>far*H||d>H*.5&&(!ST.full()||after&&!here(after)))continue;l.ok=1;v.preload='auto';if(RM&&still)v.addEventListener('loadedmetadata',()=>v.currentTime=still,{once:true});srcs(v,n());if(iOS&&!RM&&v!==vF)v.play().catch(()=>{});if(v===vF)for(const i of $$('#own img'))i.loading='eager'}}
+setInterval(later,250);ST.on(later);if(iOS&&!RM)addEventListener('touchend',()=>{for(const[v]of LATE)if(v!==vF&&v.currentSrc&&v.paused&&!v.currentTime&&v.isConnected)v.play().catch(()=>{})},{passive:true}); // iPhones saving power only play after a touch
 try{heroInit();live=true;requestAnimationFrame(frame)}catch(e){console.error(e);root.classList.add('nogl')}
-root.classList.add('app');{const ok=p=>p.catch(console.error),m=monInit().catch(e=>{console.error(e);mon={draw(){}}}),all=[m,ok(mapInit()),ok(poolInit()),ok(houseInit()),ok($('#photo img').decode())];
- // the film decides when the opening is ready; the rest gets at most 4 s more
- Promise.race([Promise.all(all),ST.film.then(()=>new Promise(r=>setTimeout(r,4000)))]).then(()=>ST.app=true)}
+root.classList.add('app');{const ok=p=>p.catch(console.error),m=monInit().catch(e=>{console.error(e);mon={draw(){}}});
+ // map, pool and 3D house: when the opening film has all arrived and rests on the flower, or as soon as somebody scrolls on
+ let went=false;const below=()=>{if(went||!ST.begun||!(sy>H*.12||ST.full()&&(RM||!tall||vH.currentTime>F.line)))return;went=true;clearInterval(bi);ok(mapInit());ok(poolInit());ok(houseInit());$('#photo img').loading='eager'},bi=setInterval(below,150);
+ // the film decides when the opening is ready; the monarch gets at most 4 s more
+ const wait=ms=>ST.film.then(()=>new Promise(r=>setTimeout(r,ms)));Promise.race([Promise.all([m,ST.film]),wait(4000)]).then(()=>ST.app=true)}
 if(/[?&]perf/.test(location.search)){const o=document.createElement('pre'),L=[];o.style.cssText='position:fixed;left:8px;top:60px;z-index:99;font:12px/1.35 monospace;color:#fff;background:#000b;padding:6px 8px;pointer-events:none;border-radius:6px';document.body.append(o);let l=0,m=null;meter=t=>{const d=t-l;l=t;const on=way.legs.length>0;if(on&&!m)m={n:'to '+(way.i+1),f:[],};if(m&&d<900)m.f.push(d);if(m&&!on){const f=m.f.slice(1).sort((a,b)=>a-b),md=f[f.length>>1];L.push(`${m.n.padEnd(6)} ${(1000/md).toFixed(0)} fps, worst ${f[f.length-1].toFixed(0)} ms, late ${f.filter(x=>x>md*1.6).length}/${f.length}`);m=null;o.textContent=L.slice(-10).join('\n')}}}
 if(location.hash)addEventListener('load',()=>setTimeout(()=>{ST.begin(true);document.querySelector(location.hash)?.scrollIntoView()},300));
 window.casa={S,get mon(){return mon},get map(){return map},get house(){return house},get pool(){return pool},way,go,get stops(){return P}};
