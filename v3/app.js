@@ -225,12 +225,13 @@ function goal(){const w=RM?0:1,n=now;let x,y,s,sit=false,f=FLY,u=UPV,gone=false,
 /* ---------- each frame ---------- */
 const nav=$('nav'),TXT=$$('.txt');let navC='',dayD=0,dayL='';let navY=0,navUp=false,lastStage=-1,last=0,dirty=1;const d0=Date.UTC(2026,11,1);
 function lab(e,x,y,o){e.style.opacity=o;if(o>0)e.style.transform=`translate(${x}px,${y}px)`}
+let eT=0; // phone, bedroom flight: seconds the evening picture has been on screen; it holds, the light turns to morning on the flight's first picture, then the flight starts
 function frame(ms){requestAnimationFrame(frame);const dt=Math.min(.05,(ms-last)/1000||.016);last=ms;if(!held)now+=dt;if(way.legs.length)travel(dt);else sy=RM?scrollY:Math.abs(scrollY-sy)>H*3?scrollY:mix(sy,scrollY,1-Math.exp(-dt*9));if(Math.abs(scrollY-sy)<.3)sy=scrollY;
  const y0=sy;let tone='light';for(const k in S)if(S[k].t<=scrollY+36)tone=S[k].tone;if(Math.abs(scrollY-navY)>6){navUp=scrollY>navY&&scrollY>H*.4;navY=scrollY}const nc=(tone==='dark'?'dark':'')+(navUp&&tall?' up':'');if(nc!==navC)nav.className=navC=nc;
  // 1
  const hv=seen('dream');play(vH,hv&&ST.roll&&km<1);play(vK,hv&&kit);if(wd)play(vW,hv&&kit&&(wh||wm>0));if(hv&&hero){hero.draw();const p=ss(.25,1,(y0-S.dream.t)/H),i=p*(tall?5:7);{const o=1-ss(.3,.75,(y0-S.dream.t)/H);$('#hold').style.opacity=o;for(const e of TXT)e.style.opacity=o}$('#dream .pin').style.clipPath=p>0?`inset(${i*.8}vh ${i}vw round ${p*44}px)`:'none'}
  // 2
- if(seen('escape',H*.3)&&map){const p=pr('escape');play(vX,vX.isConnected&&p<.31);const M=34*Math.pow(ss2(cl((p-.30)/.56)),1),open=ss(.10,.30,p);if(p>.075||!homeXY[0])map.draw(M,open);homeXY=map.xy(0,0);
+ if(seen('escape',H*.3)&&map){const p=pr('escape');const fly=tall&&vX.isConnected;if(fly){if(vX.currentTime>.05)eT=9;else if(!RM&&!held&&(eT>4.4||(p<.02&&!way.legs.length)))eT=Math.min(eT+dt,vX.readyState>1?9:4.4);const o=1-ss(4.4,6,eT),z=`scale(${mix(mix(1.09,1.125,cl(eT/6)),1,ss(0,3.4,vX.currentTime))})`,e=$('#photo picture');e.style.opacity=o;e.style.visibility=o?'':'hidden';e.style.transform=vX.style.transform=z}play(vX,vX.isConnected&&p<.31&&(!fly||eT>6));const M=34*Math.pow(ss2(cl((p-.30)/.56)),1),open=ss(.10,.30,p);if(p>.075||!homeXY[0])map.draw(M,open);homeXY=map.xy(0,0);
   const w=W,h=map.h,ph=$('#photo'),hx=w*.55,hy=h*(tall?.57:.68),q=ss(.08,.19,p),q2=ss(.165,.30,p),R0=Math.hypot(w,h),Rm=Math.min(hx,w-hx,hy,h*(tall?1:1.2)-hy)*.99,rf=Math.min(Rm,h*(tall?.17:.40)),rl=mix(mix(R0,Rm,q),rf,q2),sc=Math.pow((tall?23:37)/rf,q2),X=mix(hx,homeXY[0],q2),Y=mix(hy,homeXY[1],q2);
   ph.style.clipPath=q>0?`circle(${rl}px at ${hx}px ${hy}px)`:'none';ph.style.transform=`translate(${X-hx*sc}px,${Y-hy*sc}px) scale(${sc})`;const ri=$('#ring');ri.style.opacity=ss(.27,.30,p);ri.style.transform=`translate(${X}px,${Y}px)`;
   const hh=$('#escape h2');const ft=vX.isConnected?vX.currentTime:0;hh.style.opacity=(1-ss(.09,.17,p))*(1-ss(2,2.7,ft));$('#cBed').style.opacity=ss(13.6,14.3,ft)*(1-ss(.04,.09,p));hh.style.transform=`translateY(${-ss(.05,.2,p)*90}px)`;
@@ -238,7 +239,7 @@ function frame(ms){requestAnimationFrame(frame);const dt=Math.min(.05,(ms-last)/
   if(tall){L('guimaraes',$('#lG'),-34,-104);L('braga',$('#lB'),-26,-112);L('porto',$('#lP'),46,-8)}else{L('guimaraes',$('#lG'),104,-62);L('braga',$('#lB'),84,-70);L('porto',$('#lP'),-40,44)}
   lab($('#lHome'),homeXY[0]+(tall?-116:48),homeXY[1]+(tall?-12:22),ss(.28,.32,p)*(tall?1-ss(14,20,M):1));const se=map.xy(tall?-3050:-3700,tall?300:-500);lab($('#lSea'),se[0],se[1],ss(24,32,M));
   $('#clock').style.opacity=ss(.29,.33,p);$('.osm').style.opacity=ss(.29,.33,p);const mi=Math.round(M);if($('#mins').textContent!=mi)$('#mins').textContent=mi;const a=map.at('porto',M);headXY=map.xy(...a)}
- if(!seen('escape',H*.3)&&vX.isConnected){play(vX,false);if(sy<S.escape.t&&vX.currentTime>.1&&!vX.seeking)vX.currentTime=0} // from above the flight starts anew, from the map it stays in the bedroom
+ if(!seen('escape',H*.3)&&vX.isConnected){play(vX,false);if(sy<S.escape.t&&vX.currentTime<=.1)eT=0;if(sy<S.escape.t&&vX.currentTime>.1&&!vX.seeking)vX.currentTime=0} // from above the flight starts anew, from the map it stays in the bedroom
  // 3
  const pv=seen('pool',H*.4);{const p=pr('pool'),o=pv&&p>.36;play(vG,pv&&p<.8);play(vP,o);if(!o&&!vP.seeking&&vP.readyState&&vP.currentTime>.05&&!RM){vP.pause();vP.currentTime=0}}touch=[W*(tall?.60:.615),H*(tall?.60:.56)];if(pv&&pool){const p=pr('pool'),R=ss(.38,.74,p),on=p>.5;pool.draw(R,touch[0],touch[1],p);$('#hG').className=$('#tree').className=p>.44?'off':'';$('#hP').className=on?'':'off';$$('[data-pick]').forEach(b=>b.setAttribute('aria-pressed',(+b.dataset.pick===1)===on));}
  // 4

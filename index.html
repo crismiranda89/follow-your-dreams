@@ -161,7 +161,7 @@ nav a,nav button{padding:11px 14px;text-decoration:none;font-weight:600;font-siz
  #bar div i{width:var(--w)}
  #close{grid-template-columns:1fr;grid-template-rows:auto 1fr;align-items:stretch}#close .words{padding:96px var(--pad) 26px}#close .vid{height:auto}#close video{position:absolute;inset:0}
  #close .vid:after{background:linear-gradient(180deg,var(--ember),#170d0800 24%)}
- #photo{height:100%}#ring{width:50px;height:50px;margin:-25px}#clock{top:auto;bottom:calc(var(--bar) + clamp(30px,6vh,64px))}
+ #photo{height:100%}#photo picture{position:absolute;inset:0;z-index:1}#photo picture,#photo video{transform-origin:60% 0;will-change:transform,opacity}#photo picture:after{content:"";position:absolute;inset:0;background:linear-gradient(#12304a59,#12304a40 28%,#12304a00 44%)}#ring{width:50px;height:50px;margin:-25px}#clock{top:auto;bottom:calc(var(--bar) + clamp(30px,6vh,64px))}
  .pick button{padding-left:clamp(9px,4.4vw,20px);padding-right:clamp(9px,4.4vw,20px);font-size:clamp(13px,3.75vw,16px);white-space:nowrap}
  #escape h2{font-size:14vw;top:18.5vh}#pool h2,#price h2,#close h2{font-size:14.4vw}#build h2{font-size:16vw}
  #build .note{bottom:calc(var(--bar) + 88px);font-size:15px}
