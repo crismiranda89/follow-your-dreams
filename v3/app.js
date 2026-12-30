@@ -160,12 +160,12 @@ const plans=(()=>{const e=$('#plans');if(!e)return null;const A={living:['Living
  $$('[data-plan]').forEach(b=>b.onclick=()=>{e.dataset.v=b.dataset.plan;buzz(10);$$('[data-plan]').forEach(q=>q.setAttribute('aria-pressed',q===b));say()});
  return{words(){names();say()},fit(){if(up!==null)load().then(fit)},see(){const t=e.getBoundingClientRect().top;if(up===null&&t<H*2.5)load();if(t<H*.7&&t>-H*.9&&$('#plan svg'))e.classList.add('in')}}})();
 let choice=0,shown=450000;
-function words(){$('#dream .go').dataset.t=tall||innerWidth<innerHeight?'room':'where';pickNames();root.lang=pt?'pt':'en';$$('[data-t]').forEach(e=>e.textContent=tx(e.dataset.t));$('#lang').textContent=pt?'EN':'PT';$('#lang').lang=pt?'en':'pt';$('#lang').ariaLabel=pt?'English':'Português';document.title=tx('dream');lastStage=-1;bar(true);$('#total').textContent=$('#total').dataset.v=eur(450000+50000*choice);plans?.words();measure()}
+function words(){$('#dream .go').dataset.t=kit&&(tall||innerWidth<innerHeight)?'room':'where';pickNames();root.lang=pt?'pt':'en';$$('[data-t]').forEach(e=>e.textContent=tx(e.dataset.t));$('#lang').textContent=pt?'EN':'PT';$('#lang').lang=pt?'en':'pt';$('#lang').ariaLabel=pt?'English':'Português';document.title=tx('dream');lastStage=-1;bar(true);$('#total').textContent=$('#total').dataset.v=eur(450000+50000*choice);plans?.words();measure()}
 function bar(make){const e=$('#bar');if(make)e.innerHTML=PAY.map((p,i)=>`<div style="flex:${[.9,1.5,3.2,2.1][i]};--w:${[12,36,100,60][i]}%"><i><u style="background:${p[3]}"></u></i><b></b><span>${p[pt?2:1]}</span></div>`).join('');$$('#bar b').forEach((b,i)=>b.textContent=eur(PAY[i][0]*shown))}
 function setChoice(c){choice=c;$$('[data-set]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.set===c))}
 $$('[data-set]').forEach(b=>b.onclick=()=>setChoice(+b.dataset.set));
 $$('[data-pick]').forEach(b=>b.onclick=()=>{const c=+b.dataset.pick;setChoice(c);if(steps())return go(P.findIndex(q=>q.k===c));const s=S.pool;scrollTo({top:s.t+(s.h-H)*(c?.86:.16),behavior:RM?'auto':'smooth'})});
-$('#dream .go').onclick=e=>{e.preventDefault();if(steps())return go(1);scrollTo({top:S[tall?'room':'escape'].t,behavior:RM?'auto':'smooth'})};
+$('#dream .go').onclick=e=>{e.preventDefault();const bed=kit&&tall;if(steps())return go(bed?1:P.findIndex(q=>q.k==='pic'));scrollTo({top:S[bed?'room':'escape'].t,behavior:RM?'auto':'smooth'})};
 $('nav a').onclick=e=>{if(!steps())return;e.preventDefault();const y=Math.min(S.close.t,P[P.length-1].y),i=P.findIndex(q=>q.y>=y-2);way.legs=[];way.i=i;scrollTo(0,sy=P[i].y);buzz(22)};
 for(const a of $$('#quote a'))a.onclick=()=>buzz(12);
 $('#lang').onclick=()=>{pt=!pt;words();try{localStorage.casaLang=pt?'pt':'en'}catch{}};
@@ -177,7 +177,7 @@ let wd=false;function wload(){if(wd)return;wd=true;srcs(vW,'kitchen-white');vW.p
 function fronts(w){if(w===wh||!kit)return;wh=w;buzz(10);dots();if(!w)return;wload();
  const go=()=>{if(!wh)return;if(wm===0)vW.currentTime=Math.max(0,vK.currentTime-KL)%4;vW.play().catch(()=>{})};vW.readyState?go():vW.addEventListener('loadedmetadata',go,{once:true})}
 for(const b of $$('#fronts button'))b.onclick=()=>fronts(b.dataset.c==='white');
-function kitchen(on){if(on===kit||!fin)return;kload();kit=on;buzz(12);root.classList.toggle('kit',on);setTimeout(()=>{const s=$('#kit');s.dataset.t=kit?'living':'kitchen';s.textContent=tx(s.dataset.t)},on?330:0);if(on){if(vK.currentTime>.05)vK.currentTime=0;vK.play().catch(()=>{})}else vH.play().catch(()=>{})}
+function kitchen(on){if(on===kit||!fin)return;kload();kit=on;buzz(12);root.classList.toggle('kit',on);setTimeout(()=>{const s=$('#kit');s.dataset.t=kit?'living':'kitchen';s.textContent=tx(s.dataset.t);const g=$('#dream .go');g.dataset.t=kit&&tall?'room':'where';g.textContent=tx(g.dataset.t)},on?330:0);if(on){if(vK.currentTime>.05)vK.currentTime=0;vK.play().catch(()=>{})}else vH.play().catch(()=>{})}
 $('#kit').onclick=()=>kitchen(!kit);
 $('#line').insertAdjacentHTML('beforeend',STAGE.map((s,i)=>`<button style="left:${i/5*100}%" data-i="${i}"></button>`).join(''));
 $$('#line button').forEach(b=>b.onclick=()=>{const s=S.build;if(steps())return ride([{to:s.t+(s.h-H)*(+b.dataset.i+.95)/6.12,d:1.1,a:.2,b:.6}]);scrollTo({top:s.t+(s.h-H)*(+b.dataset.i+.92)/6,behavior:RM?'auto':'smooth'})});

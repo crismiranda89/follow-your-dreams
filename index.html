@@ -76,7 +76,7 @@ nav a,nav button{padding:11px 14px;text-decoration:none;font-weight:600;font-siz
 .nogl #kit{display:none}
 .kit:not(.kin) #dream :is(.go,#kit){opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
 /* phones: during the film no buttons; Explore comes in the living room, and the pause button goes there */
-@media(max-aspect-ratio:1/1){html:not(.fin):not(.nogl) #dream .go{opacity:0;visibility:hidden}#dream .go{transition:background .25s,opacity .5s .3s}.fin #hold{display:none}.fin .txt{padding-right:0}}
+@media(max-aspect-ratio:1/1){html:not(.fin):not(.nogl) #dream .go{opacity:0;visibility:hidden}#dream .go{transition:background .25s,opacity .5s .3s}.fin #hold{display:none}html .txt{padding-right:0}}
 #dream canvas,#dream video{transition:opacity .28s}#dream.again :is(canvas,video,.cap){opacity:0!important}#dream.again .cap{transition:opacity .28s}
 @media(min-aspect-ratio:1/1){.cap,#kit{display:none}}
 /* small phones: always one row, so the words never move when the button comes */
