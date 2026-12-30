@@ -93,7 +93,7 @@ async function mapInit(){const d=await(await fetch(B+'data/map.json')).json(),c=
   r.render(s,cam)};await r.compileAsync(s,cam);for(const M of[34,1])map.draw(M,1)}
 
 /* ---------- 3. garden to pool ---------- */
-const vP=$('#vPool'),vG=$('#vGarden'),KP=12.5;let pool; // KP: from here the pool's end repeats, light waves on the water
+const vP=$('#vPool'),vG=$('#vGarden'),KP=tall?884/48:12.5;let pool; // KP: from here the pool's end repeats, light waves on the water
 vP.addEventListener('ended',()=>{vP.currentTime=KP;vP.play().catch(()=>{})});
 function pickNames(){$$('.gardens').forEach(e=>e.setAttribute('aria-label',pt?'Jardim ou piscina':'Garden or pool'))}
 async function poolInit(){const c=$('#cPool'),r=gl(c,{alpha:false,antialias:false});r.outputColorSpace=T.LinearSRGBColorSpace;const still=await Promise.all(['garden','pool-door'].map(async name=>{const t=raw(new T.Texture(await img(B+'film/'+name+(tall?'-up':'')+'.jpg')));t.needsUpdate=true;return t})),
@@ -166,7 +166,7 @@ $$('[data-set]').forEach(b=>b.onclick=()=>setChoice(+b.dataset.set));
 $$('[data-pick]').forEach(b=>b.onclick=()=>{const c=+b.dataset.pick;setChoice(c);if(steps())return go(c?4:3);const s=S.pool;scrollTo({top:s.t+(s.h-H)*(c?.86:.16),behavior:RM?'auto':'smooth'})});
 $('#dream .go').onclick=e=>{e.preventDefault();if(steps())return go(1);scrollTo({top:S.escape.t,behavior:RM?'auto':'smooth'})};
 $('nav a').onclick=e=>{if(!steps())return;e.preventDefault();const y=Math.min(S.close.t,P[P.length-1].y),i=P.findIndex(q=>q.y>=y-2);way.legs=[];way.i=i;scrollTo(0,sy=P[i].y);buzz(22)};
-$('#quote').onclick=()=>{buzz(12);const s=$('#quote span');s.dataset.t='q3';s.textContent=tx('q3')}; // no address yet: the owner gives phone and email
+$('#quote').onclick=()=>buzz(12); // the owner's LinkedIn for now
 $('#lang').onclick=()=>{pt=!pt;words();try{localStorage.casaLang=pt?'pt':'en'}catch{}};
 $('#hold').onclick=()=>{held=!held;root.classList.toggle('held',held);$('#hold').ariaLabel=held?(pt?'Continuar o filme':'Play the film'):(pt?'Parar o filme':'Pause the film')};
 // back to the first picture: a short fade, then the same film from the start
