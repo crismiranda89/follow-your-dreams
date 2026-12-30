@@ -173,11 +173,10 @@ nav a,nav button{padding:11px 14px;text-decoration:none;font-weight:600;font-siz
  #close{min-height:100svh}#close .vid{min-height:0}
 }
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
-#gardenName{position:absolute;left:var(--pad);bottom:calc(var(--bar) + clamp(30px,6vh,64px) + 72px);max-width:85vw;font-size:clamp(16px,1.8vw,26px);font-weight:600;line-height:1.28;text-shadow:0 2px 9px #000b}
-#pool .shade{background:linear-gradient(180deg,#06130d99,transparent 46%,#06130d22 56%,#06130dcc)}
+#pool .shade{background:linear-gradient(180deg,#06130d73,#06130d3d 30%,transparent 48%,transparent 62%,#06130d8c)}#pool h2,#tag{text-shadow:0 1px 22px #06130d99}
 #pool .gardens{background:#10241bc7}
 .gardens button{min-height:44px}
-@media(max-width:620px){.pick.gardens{width:calc(100vw - 2 * var(--pad));display:flex}.pick.gardens button{flex:1;padding:10px 6px;font-size:clamp(12px,3.55vw,16px)}.pick.gardens button:last-child{flex:1.75}#pool h2{font-size:min(12vw,6.6vh);max-width:8.5em}#tag{top:clamp(202px,30vh,294px)}}
+@media(max-width:620px){.pick.gardens{width:calc(100vw - 2 * var(--pad));display:flex}.pick.gardens button{flex:1;padding:10px 6px;font-size:16px}.pick.gardens button:last-child{flex:1.4}#pool h2{font-size:min(12vw,6.6vh);max-width:8.5em}#tag{top:clamp(202px,30vh,294px)}}
 </style>
 </head>
 <body>
@@ -210,17 +209,16 @@ the castle</span></div>
 </div></section>
 
 <section id="pool" data-tone="light"><div class="pin">
-  <video id="vPool" muted playsinline loop preload="none" aria-hidden="true"></video><canvas id="cPool" aria-hidden="true"></canvas><div class="shade"></div>
-  <h2 id="hG" data-t="garden">Choose your garden</h2><h2 id="hP" class="off" data-t="pool">Add the pool</h2>
-  <div id="gardenName" aria-live="polite"></div>
-  <div class="pick gardens" role="group"><button data-pick="0" data-garden="0">Porto</button><button data-pick="0" data-garden="1">Vila Flor</button><button data-pick="1" data-t="pp">Pool +€50,000</button></div>
+  <video id="vGarden" muted playsinline loop preload="none" aria-hidden="true"></video><video id="vPool" muted playsinline preload="none" aria-hidden="true"></video><canvas id="cPool" aria-hidden="true"></canvas><div class="shade"></div>
+  <h2 id="hG" data-t="garden">Your garden</h2><h2 id="hP" class="off" data-t="pool">Add the pool</h2>
+  <div class="pick gardens" role="group"><button data-pick="0" data-t="pg">Garden</button><button data-pick="1" data-t="pp">Pool +€50,000</button></div>
   <div id="tag"></div>
 </div></section>
 
 <section id="price" data-tone="dark">
   <div class="big" id="total"></div>
-  <div class="row"><div class="pick gardens" role="group"><button data-set="0" data-garden="0">Porto</button><button data-set="0" data-garden="1">Vila Flor</button><button data-set="1" data-t="pp">Pool +€50,000</button></div>
-  <p class="inc" data-t="inc">Three bedrooms, two bathrooms and 109 m² inside, on 1,000 m² of land. The price includes ducted air conditioning, a fitted kitchen and your choice of Porto terraces or Vila Flor patios. The pool is an alternative for an extra €50,000.</p></div>
+  <div class="row"><div class="pick gardens" role="group"><button data-set="0" data-t="pg">Garden</button><button data-set="1" data-t="pp">Pool +€50,000</button></div>
+  <p class="inc" data-t="inc">Three bedrooms, two bathrooms and 109 m² inside, on 1,000 m² of land. The price includes ducted air conditioning, a fitted kitchen and the garden. The pool is an alternative for an extra €50,000.</p></div>
   <div id="pay"><h2 data-t="pay">Pay as it gets built</h2><div id="bar"></div><p class="note" data-t="paynote">An example. We agree the real split with you.</p></div>
 </section>
 
