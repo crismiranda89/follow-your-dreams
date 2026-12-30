@@ -21,12 +21,12 @@ const pieces=()=>new Promise((done,no)=>{const M=new MediaSource,q=[];let sb,end
   const t0=performance.now(),r=await fetch(B+'film/'+name+(av1?'.av1':'')+'.part.mp4');if(!r.ok)throw r.status;const n=+r.headers.get('content-length')||12e6,rd=r.body.getReader();let got=0,ok=false;const log=[[t0,0]],speed=()=>{while(log.length>2&&log[1][0]<beat-2000)log.shift();const[a,g]=log[0];return Math.max(got/n/((beat-t0)/1000),beat-a>1500?(got-g)/n/((beat-a)/1000):0)};
   for(;;){const{done:z,value}=await rd.read();if(z)break;if(out&&!ok)return;q.push(value);next();got+=value.length;beat=performance.now();log.push([beat,got]);if(!ok&&enough(got/n,speed(),28)&&v.readyState>2){ok=out=true;S.q=1;done()}}
   end=true;S.all=true;next();if(!ok){const w=()=>v.readyState>2?(out=true,S.q=1,done()):out||setTimeout(w,60);w()}}catch(e){if(S.q<1)bad(e);else console.error(e)}},{once:true});v.src=u;v.load()});
-/* iPhones have no such player: there the browser streams the file itself. Only with ?stream in the address until it has been seen on a real iPhone; without it they wait for the whole film */
-const stream=()=>new Promise((done,no)=>{const t0=performance.now();let was=0;use(B+'film/'+name+(av1?'.av1.mp4':'.mp4'));wake(); // they fetch little until a film is asked to play
- const iv=setInterval(()=>{const now=performance.now(),b=v.buffered.length?v.buffered.end(0):0,d=v.duration||28;if(b>was){was=b;beat=now}
+/* iPhones have no such player: there the browser streams the file itself. Not yet seen on a real iPhone (owner 2026-12-31: on for everybody). Nothing in 6 s: the whole film first; buffer no longer growing for 3 s: start, the rest comes while it plays */
+const stream=()=>new Promise((done,no)=>{const t0=performance.now();let was=0,grew=t0;use(B+'film/'+name+(av1?'.av1.mp4':'.mp4'));wake(); // they fetch little until a film is asked to play
+ const iv=setInterval(()=>{const now=performance.now(),b=v.buffered.length?v.buffered.end(0):0,d=v.duration||28;if(b>was){was=b;beat=grew=now}
   if(!b){if(now-t0>6000){clearInterval(iv);no('nothing came')}return}
-  const f=part(b,d);if(v.readyState>2&&(enough(f,f/((now-t0)/1000),d)||S.full()||v.readyState===4&&v.networkState===1)){clearInterval(iv);S.q=1;beat=now;done()}},100)});
-S.film=(CODEC&&!iOS&&window.MediaSource?.isTypeSupported(`video/mp4; codecs="${CODEC}"`)?pieces():iOS&&/[?&]stream/.test(location.search)?stream():Promise.reject('no streaming')).catch(e=>{console.warn('film: all of it first',e);return whole()});
+  const f=part(b,d);if(v.readyState>2&&(enough(f,f/((now-t0)/1000),d)||S.full()||now-grew>3000)){clearInterval(iv);S.q=1;beat=now;done()}},100)});
+S.film=(CODEC&&!iOS&&window.MediaSource?.isTypeSupported(`video/mp4; codecs="${CODEC}"`)?pieces():iOS?stream():Promise.reject('no streaming')).catch(e=>{console.warn('film: all of it first',e);return whole()});
 /* the picture in fog */
 const g=c.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false}),T={},U={};let ok=false,had=false;
 const pic=(k,u)=>new Promise(r=>{const i=new Image;i.onload=()=>{if(g){const t=g.createTexture(),n=Object.keys(T).length;T[k]=n;g.activeTexture(g.TEXTURE0+n);g.bindTexture(g.TEXTURE_2D,t);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,true);g.texImage2D(g.TEXTURE_2D,0,g.RGB,g.RGB,g.UNSIGNED_BYTE,i);for(const[a,z]of[[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE],[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR]])g.texParameteri(g.TEXTURE_2D,a,z)}r(i)};i.onerror=()=>r(null);i.src=u});
