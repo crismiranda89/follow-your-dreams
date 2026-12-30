@@ -110,7 +110,6 @@ nav a,nav button{padding:11px 14px;text-decoration:none;font-weight:600;font-siz
 .pick button{padding:13px 24px;border-radius:999px;font-weight:650;transition:background .3s,color .3s;white-space:nowrap}
 .pick button[aria-pressed=true]{background:#fff;color:var(--ink)}
 #pool .pick{position:absolute;left:var(--pad);bottom:calc(var(--bar) + clamp(30px,6vh,64px))}
-#tag{position:absolute;right:var(--pad);bottom:clamp(26px,5.4vh,58px);font-weight:650;letter-spacing:-.05em;font-size:clamp(38px,6.4vw,112px);line-height:1;font-variant-numeric:tabular-nums}
 
 /* price */
 #price{background:var(--sky);color:var(--ink);padding:clamp(150px,27vh,280px) var(--pad) clamp(90px,15vh,170px)}
@@ -159,7 +158,6 @@ nav a,nav button{padding:11px 14px;text-decoration:none;font-weight:600;font-siz
  #bar i{height:clamp(20px,3.7vh,44px);border-radius:12px!important}#bar b{margin-top:7px}#bar span{margin-top:1px}#price .note{margin-top:clamp(12px,2.2vh,24px)}
  #price .row{min-height:calc(100svh - clamp(150px,27vh,280px) - 15.6vw - clamp(32px,5vh,60px));align-content:flex-start}#pay{margin-top:40px}
  #bar div i{width:var(--w)}
- #tag{bottom:auto;top:clamp(210px,32vh,300px);right:auto;left:var(--pad)}
  #close{grid-template-columns:1fr;grid-template-rows:auto 1fr;align-items:stretch}#close .words{padding:96px var(--pad) 26px}#close .vid{height:auto}#close video{position:absolute;inset:0}
  #close .vid:after{background:linear-gradient(180deg,var(--ember),#170d0800 24%)}
  #photo{height:100%}#ring{width:50px;height:50px;margin:-25px}#clock{top:auto;bottom:calc(var(--bar) + clamp(30px,6vh,64px))}
@@ -173,11 +171,11 @@ nav a,nav button{padding:11px 14px;text-decoration:none;font-weight:600;font-siz
  #close{min-height:100svh}#close .vid{min-height:0}
 }
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
-#pool .shade{background:linear-gradient(180deg,#06130d73,#06130d3d 30%,transparent 48%,transparent 62%,#06130d8c)}#pool h2,#tag{text-shadow:0 1px 22px #06130d99}
+#pool .shade{background:linear-gradient(180deg,#06130d73,#06130d3d 30%,transparent 48%,transparent 62%,#06130d8c)}#pool h2{text-shadow:0 1px 22px #06130d99}
 #pool .gardens{background:#10241bc7}
 #tree{position:absolute;text-wrap:balance;left:var(--pad);right:var(--pad);bottom:calc(var(--bar) + clamp(30px,6vh,64px) + 68px);font-size:14px;line-height:1.35;font-weight:600;text-shadow:0 1px 3px #06130dcc,0 0 14px #06130db3;transition:opacity .5s}#tree.off{opacity:0}
 .gardens button{min-height:44px}
-@media(max-width:620px){.pick.gardens{width:calc(100vw - 2 * var(--pad));display:flex}.pick.gardens button{flex:1;padding:10px 6px;font-size:16px}.pick.gardens button:last-child{flex:1.4}#pool h2{font-size:min(12vw,6.6vh);max-width:8.5em}#tag{top:clamp(202px,30vh,294px)}}
+@media(max-width:620px){.pick.gardens{width:calc(100vw - 2 * var(--pad));display:flex}.pick.gardens button{flex:1;padding:10px 6px;font-size:16px}#price .gardens button:last-child{flex:1.4}#pool h2{font-size:min(12vw,6.6vh);max-width:8.5em}}
 </style>
 </head>
 <body>
@@ -211,10 +209,9 @@ the castle</span></div>
 
 <section id="pool" data-tone="light"><div class="pin">
   <video id="vGarden" muted playsinline loop preload="none" aria-hidden="true"></video><video id="vPool" muted playsinline preload="none" aria-hidden="true"></video><canvas id="cPool" aria-hidden="true"></canvas><div class="shade"></div>
-  <h2 id="hG" data-t="garden">Your garden</h2><h2 id="hP" class="off" data-t="pool">Add the pool</h2>
+  <h2 id="hG" data-t="garden">Your garden</h2><h2 id="hP" class="off" data-t="pool">Choose the pool</h2>
   <p id="tree" data-t="tree">* The treehouse is only an idea. It is not included in the price.</p>
-  <div class="pick gardens" role="group"><button data-pick="0" data-t="pg">Garden</button><button data-pick="1" data-t="pp">Pool +€50,000</button></div>
-  <div id="tag"></div>
+  <div class="pick gardens" role="group"><button data-pick="0" data-t="pg">Garden</button><button data-pick="1" data-t="pw">Pool</button></div>
 </div></section>
 
 <section id="price" data-tone="dark">
