@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#170d08"><title>Step inside</title><link rel="icon" href="data:,">
+<style>
+:root{--pad:clamp(20px,4.4vw,72px);--monarch:#ff8a1a}
+*{box-sizing:border-box;margin:0}html{background:#170d08;-webkit-text-size-adjust:100%}
+body{color:#f4e6db;font:18px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif}
+a,button{color:inherit;font:inherit}button{background:none;border:0;cursor:pointer}:focus-visible{outline:3px solid var(--monarch);outline-offset:3px}
+nav{display:flex;justify-content:space-between;padding:18px var(--pad);font-weight:600;font-size:16px}nav a,nav button{padding:10px 0;text-decoration:none}
+main{max-width:1180px;margin:auto;padding:0 var(--pad) clamp(40px,8vh,90px)}
+h1,h2{font-weight:700;letter-spacing:-.05em;line-height:.95;color:#fff;text-wrap:balance}h1{font-size:clamp(52px,14.4vw,120px);margin:clamp(18px,5vh,60px) 0 clamp(28px,5vh,60px)}h2{font-size:clamp(34px,9.4vw,60px)}
+section{display:grid;gap:26px;margin-bottom:clamp(64px,11vh,120px);scroll-margin-top:20px}
+.pic{overflow:hidden;background:#0c0704}.pic img{display:block;width:100%;height:100%;object-fit:cover}
+#phone .pic{width:min(64vw,280px);aspect-ratio:9/16;border-radius:34px;border:7px solid #060302;box-shadow:0 0 0 1.5px #6b5140;margin:auto}
+#vr .pic{width:100%;max-width:520px;aspect-ratio:1.9;border-radius:32% 32% 38% 38%/46% 46% 54% 54%;border:9px solid #060302;box-shadow:0 0 0 1.5px #6b5140;margin:auto}#vr .pic img{filter:grayscale(1) brightness(.72)}
+ol{padding:0;list-style:none;counter-reset:n;display:grid;gap:14px;margin:22px 0 26px}li{counter-increment:n;padding-left:42px;position:relative}li:before{content:counter(n);position:absolute;left:0;top:-1px;width:27px;height:27px;border-radius:50%;background:#ffffff1f;color:#fff;font-weight:650;font-size:15px;line-height:27px;text-align:center}
+.go{display:inline-block;background:#fff;color:#0c1914;border-radius:999px;padding:16px 28px;font-weight:650;text-decoration:none;transition:background .25s}.go:hover{background:var(--monarch)}.go.off,.go.off:hover{background:#ffffff1c;color:#ffffff9c;cursor:default}
+.n{font-size:15px;color:#c9ad97;margin-top:14px;max-width:32em}
+#vr ol,#vr h2{color:#d9c7ba}
+#own{background:#ffffff0f;border-radius:30px;padding:clamp(26px,6vw,56px);margin:0;gap:18px;justify-items:start}#own p{max-width:30em}
+@media(min-width:860px){#phone,#vr{grid-template-columns:1fr 1fr;align-items:center;gap:60px}#vr .pic{order:2}#phone .pic{width:320px}}
+</style></head><body>
+<nav><a href="./#close" data-t="back">← The house</a><button id="lang">PT</button></nav>
+<main>
+<h1 data-t="h">Step inside</h1>
+<section id="phone"><div class="pic"><img src="v3/walk/phone.jpg" width="824" height="1464" alt=""></div>
+ <div><h2 data-t="p">On your phone</h2><ol><li data-t="p1">Open the 3D house. The first time it loads about 20 MB, so Wi-Fi is best.</li><li data-t="p2">Choose where to start and tap “Walk on this screen”.</li><li data-t="p3">Move the circle to walk. Drag anywhere else to look around.</li><li data-t="p4">Tap a door to open it, or a piece of furniture to move it.</li></ol>
+ <a class="go" href="https://crismiranda89.github.io/house-walk/" target="_blank" rel="noopener" data-t="pgo">Walk through the house</a><p class="n" data-t="pn">It also works on a computer. This 3D house is simpler than the films, and some details are from an earlier design.</p></div></section>
+<section id="vr"><div class="pic"><img src="v3/walk/vr.jpg" width="824" height="560" loading="lazy" alt=""></div>
+ <div><h2 data-t="v">In virtual reality</h2><ol><li data-t="v1">Put on the headset, for example a Meta Quest 3.</li><li data-t="v2">Open this page in the headset’s own browser.</li><li data-t="v3">Press the VR button and stand inside the house, at real size.</li></ol>
+ <span class="go off" data-t="vgo">Coming soon</span></div></section>
+<section id="own"><h2 data-t="o">Want one for your project?</h2><p data-t="o1">I build experiences like this one, for the phone and for VR. From €2,000.</p><a class="go" href="https://www.linkedin.com/in/cristiano-miranda-42a70b109" target="_blank" rel="noopener" data-t="ogo">Talk to Cristiano on LinkedIn</a></section>
+</main>
+<script>
+const PT={back:'← A casa',h:'Entre na casa',p:'No telemóvel',p1:'Abra a casa em 3D. Na primeira vez carrega cerca de 20 MB, por isso é melhor usar Wi-Fi.',p2:'Escolha onde começar e toque em «Walk on this screen».',p3:'Mova o círculo para andar. Arraste no resto do ecrã para olhar à volta.',p4:'Toque numa porta para a abrir, ou num móvel para o mudar de sítio.',pgo:'Passear pela casa',pn:'Também funciona no computador. Esta casa em 3D é mais simples do que os filmes e alguns pormenores são de um desenho anterior.',v:'Em realidade virtual',v1:'Ponha os óculos, por exemplo uns Meta Quest 3.',v2:'Abra esta página no navegador dos óculos.',v3:'Carregue no botão de VR e fique dentro da casa, em tamanho real.',vgo:'Em breve',o:'Quer uma para o seu projeto?',o1:'Crio experiências como esta, para telemóvel e para VR. Desde 2\u00a0000\u00a0€.',ogo:'Falar com o Cristiano no LinkedIn'},EN={},E=[...document.querySelectorAll('[data-t]')];E.forEach(e=>EN[e.dataset.t]=e.textContent);
+let pt=false;try{const q=new URLSearchParams(location.search).get('lang')||localStorage.casaLang;pt=q==='pt'}catch{}
+const L=document.querySelector('#lang'),say=()=>{document.documentElement.lang=pt?'pt':'en';E.forEach(e=>e.textContent=(pt?PT:EN)[e.dataset.t]);L.textContent=pt?'EN':'PT';L.ariaLabel=pt?'English':'Português';document.title=(pt?PT:EN).h};
+L.onclick=()=>{pt=!pt;say();try{localStorage.casaLang=pt?'pt':'en'}catch{}};say();
+</script></body></html>
