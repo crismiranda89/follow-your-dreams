@@ -166,6 +166,7 @@ function setChoice(c){choice=c;$$('[data-set]').forEach(b=>b.setAttribute('aria-
 $$('[data-set]').forEach(b=>b.onclick=()=>setChoice(+b.dataset.set));
 $$('[data-pick]').forEach(b=>b.onclick=()=>{const c=+b.dataset.pick;setChoice(c);if(steps())return go(P.findIndex(q=>q.k===c));const s=S.pool;scrollTo({top:s.t+(s.h-H)*(c?.86:.16),behavior:RM?'auto':'smooth'})});
 $('#dream .go').onclick=e=>{e.preventDefault();const bed=kit&&tall;if(steps())return go(bed?1:P.findIndex(q=>q.k==='pic'));scrollTo({top:S[bed?'room':'escape'].t,behavior:RM?'auto':'smooth'})};
+$('#bedGo .go').onclick=e=>{e.preventDefault();if(steps())return go(P.findIndex(q=>q.k==='pic'));scrollTo({top:S.escape.t,behavior:RM?'auto':'smooth'})};
 $('nav a').onclick=e=>{if(!steps())return;e.preventDefault();const y=Math.min(S.close.t,P[P.length-1].y),i=P.findIndex(q=>q.y>=y-2);way.legs=[];way.i=i;scrollTo(0,sy=P[i].y);buzz(22)};
 for(const a of $$('#quote a'))a.onclick=()=>buzz(12);
 $('#lang').onclick=()=>{pt=!pt;words();try{localStorage.casaLang=pt?'pt':'en'}catch{}};
@@ -205,8 +206,8 @@ function go(i){i=cl(i,0,P.length-1);if(i===way.i&&!way.legs.length&&Math.abs(P[i
  if(q.show&&down){if(sy<q.s-2)l.push({to:q.s,d:1.05,a:.2,b:.6,land:1});l.push({to:q.y,d:q.show*cl((q.y-Math.max(sy,q.s))/(q.y-q.s),.15,1),a:.1,b:.22,show:1})}
  else l.push({to:q.y,d:q.k===1&&down?1.7:1.05,a:.2,b:.6});ride(l)}
 function travel(dt){const l=way.legs[0];way.t+=dt;const x=cl(way.t/l.d),y=mix(way.from,l.to,glide(x,l.a,l.b));scrollTo(0,y);sy=y;if(x>=1){way.legs.shift();way.t=0;way.from=y;if(!way.legs.length||l.land)buzz(22)}}
-let pic=-1; // seconds on the picture of the house after arriving from above; after PICT the page goes on to the map by itself, a finger on the screen starts the count again
-const PICT=5.5;let sw=null;addEventListener('touchstart',e=>{if(pic>0)pic=0;sw=e.touches.length===1&&steps()?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null;if(sw&&!way.legs.length){let b=0;P.forEach((q,i)=>{if(Math.abs(q.y-scrollY)<Math.abs(P[b].y-scrollY))b=i});way.i=b;sw.y0=scrollY}},{passive:true});
+let pic=-1; // seconds on the picture of the house after arriving from above; after PICT (seen as about 3.5 s, the ride starts softly) the page goes on to the map by itself, a finger on the screen starts the count again
+const PICT=2.7;let sw=null;addEventListener('touchstart',e=>{if(pic>0)pic=0;sw=e.touches.length===1&&steps()?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null;if(sw&&!way.legs.length){let b=0;P.forEach((q,i)=>{if(Math.abs(q.y-scrollY)<Math.abs(P[b].y-scrollY))b=i});way.i=b;sw.y0=scrollY}},{passive:true});
 addEventListener('touchmove',e=>{if(!sw)return;if(e.touches.length>1){sw=null;return}const dy=e.touches[0].clientY-sw.y,dx=e.touches[0].clientX-sw.x;if(way.i===0&&!way.legs.length&&dy>0&&!sw.on){if(!fin)return;if(e.cancelable)e.preventDefault();if(dy>44&&dy>Math.abs(dx)){sw=null;kit?kitchen(false):again()}return}
  if(e.cancelable)e.preventDefault();if(!sw.on&&Math.abs(dy)>14&&Math.abs(dy)>Math.abs(dx)){sw.on=true;tap.t=-9;if(sw.y0===undefined)go(way.i+(dy<0?1:-1));else{const i=dy<0?P.findIndex(q=>q.y>sw.y0+4):P.reduce((r,q,j)=>q.y<sw.y0-4?j:r,0);go(i<0?P.length-1:i)}}},{passive:false});
 
@@ -250,7 +251,7 @@ function frame(ms){requestAnimationFrame(frame);const dt=Math.min(.05,(ms-last)/
  if(sy<S.escape.t-H*.5)eT=0;
  if(pic>=0&&!way.legs.length&&steps()&&!document.hidden){if(P[way.i]?.k!=='pic')pic=-1;else if((pic+=dt)>PICT){pic=-1;go(way.i+1)}}
  // 1b: from above the flight starts anew, from below it is still in the bedroom
- if(tall){const on=seen('room');play(vR,on);if(on)$('#cBed').style.opacity=RM?1:ss(CB,CB+.9,vR.currentTime);else if(!RM&&sy<S.room.t&&vR.currentTime>.1&&!vR.seeking)vR.currentTime=0}
+ if(tall){const on=seen('room');play(vR,on);if(on){const o=RM?1:ss(CB,CB+.9,vR.currentTime),g=$('#bedGo').style;$('#cBed').style.opacity=g.opacity=o;g.visibility=o>.05?'visible':'hidden'}else if(!RM&&sy<S.room.t&&vR.currentTime>.1&&!vR.seeking)vR.currentTime=0}
  if(fon)hearth();
  // 3
  const pv=seen('pool',H*.4);{const p=pr('pool'),o=pv&&p>.36;play(vG,pv&&p<.8);play(vP,o);if(!o&&!vP.seeking&&vP.readyState&&vP.currentTime>.05&&!RM){vP.pause();vP.currentTime=0}}touch=[W*(tall?.60:.615),H*(tall?.60:.56)];if(pv&&pool){const p=pr('pool'),R=ss(.38,.74,p),on=p>.5;pool.draw(R,touch[0],touch[1],p);$('#hG').className=$('#tree').className=p>.44?'off':'';$('#hP').className=on?'':'off';$$('[data-pick]').forEach(b=>b.setAttribute('aria-pressed',(+b.dataset.pick===1)===on));}

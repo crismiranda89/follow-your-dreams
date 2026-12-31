@@ -143,7 +143,7 @@ nav a,nav button{padding:11px 14px;text-decoration:none;font-weight:600;font-siz
 #line button.on:before{background:var(--ink)}#line button.now:before{transform:scale(1.7);background:var(--ink)}
 
 /* close */
-#room{display:none;background:#17120e}#room .pin{overflow:hidden}#room video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#cBed{text-shadow:0 2px 34px #3a2509a6,0 0 7px #3a250973}#cBed:before{content:"";position:absolute;z-index:-1;left:calc(-1*var(--pad));right:calc(-1*var(--pad));top:-9.6vh;height:46vh;background:linear-gradient(#2e1d08a8,#2e1d0870 45%,#2e1d0800)}
+#room{display:none;background:#17120e}#bedGo{opacity:0;visibility:hidden}#bedGo:before{content:"";position:absolute;z-index:-1;left:calc(-1*var(--pad));width:100vw;bottom:calc(-1*(var(--bar) + clamp(24px,4.6vh,48px)));height:30vh;background:linear-gradient(#2e1d0800,#2e1d0885 55%,#2e1d08b0)}#room .pin{overflow:hidden}#room video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#cBed{text-shadow:0 2px 34px #3a2509a6,0 0 7px #3a250973}#cBed:before{content:"";position:absolute;z-index:-1;left:calc(-1*var(--pad));right:calc(-1*var(--pad));top:-9.6vh;height:46vh;background:linear-gradient(#2e1d08a8,#2e1d0870 45%,#2e1d0800)}
 /* choices */
 #own{min-height:100vh;min-height:100svh;background:var(--ember);color:#fff;padding:clamp(66px,9.5vh,110px) var(--pad) clamp(18px,3.4vh,44px);display:flex;flex-direction:column;justify-content:center;gap:clamp(12px,2.4vh,30px)}
 #own .cards{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,1.7vh,26px)}
@@ -228,6 +228,7 @@ nav a,nav button{padding:11px 14px;text-decoration:none;font-weight:600;font-siz
 <section id="room" data-tone="light"><div class="pin">
   <video id="vRoom" muted playsinline preload="none" aria-hidden="true"></video>
   <p class="cap" id="cBed" data-t="bed">The first light is yours</p>
+  <div class="txt" id="bedGo"><a class="go" href="#escape" data-t="where">Where it is</a><small data-t="cgi">* Computer-generated images</small></div>
 </div></section>
 
 <section id="escape" data-tone="light"><div class="pin">
