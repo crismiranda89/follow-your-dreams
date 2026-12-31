@@ -21,7 +21,8 @@ const fit=(r,c)=>{const w=c.clientWidth,h=c.clientHeight,D=r.D?Math.min(devicePi
 const S={};const probe=document.createElement('div');probe.style.cssText='position:absolute;top:0;left:0;width:1px;height:100vh;height:100lvh;visibility:hidden;pointer-events:none';document.body.append(probe);
 function measure(){W=root.clientWidth;H=Math.max(innerHeight,probe.offsetHeight);tall=W/H<1;for(const e of $$('section'))S[e.id]={e,t:e.offsetTop,h:e.offsetHeight,tone:e.dataset.tone};const v=$('#close .vid');S.close.vt=S.close.t+v.offsetTop;S.close.vh=v.offsetHeight;stops();if(live)plans?.fit()}
 const pr=(id,y=sy)=>cl((y-S[id].t)/Math.max(1,S[id].h-H)),seen=(id,m=0)=>sy+H>S[id].t-m&&sy<S[id].t+S[id].h+m;
-const srcs=(v,n)=>{for(const[f,t]of[['.av1.mp4','video/mp4; codecs="av01.0.08M.10"'],['.mp4','video/mp4']]){const s=document.createElement('source');s.src=B+'film/'+n+f+(n==='bedroom'?'?v=2':'');/* phones keep a film for a day: raise the number when the film changes */s.type=t;v.append(s)}v.poster=B+'film/'+n+'.jpg';v.load()};
+const NEW=n=>n==='bedroom'||n==='pool-door-up'?'?v=2':'';
+const srcs=(v,n)=>{for(const[f,t]of[['.av1.mp4','video/mp4; codecs="av01.0.08M.10"'],['.mp4','video/mp4']]){const s=document.createElement('source');s.src=B+'film/'+n+f+NEW(n);/* phones keep a film for a day: raise the number when the film changes */s.type=t;v.append(s)}v.poster=B+'film/'+n+'.jpg'+NEW(n);v.load()};
 const quad=(frag,uni)=>{const m=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:uni,depthTest:false,vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'precision highp float;varying vec2 v;'+frag}));m.frustumCulled=false;const s=new T.Scene;s.add(m);return s};
 const raw=t=>{t.colorSpace=T.NoColorSpace;t.minFilter=t.magFilter=T.LinearFilter;t.generateMipmaps=false;return t},cam0=new T.Camera;
 
@@ -121,7 +122,7 @@ async function mapInit(){const d=await(await fetch(B+'data/map.json?v=2')).json(
 const vP=$('#vPool'),vG=$('#vGarden'),KP=tall?884/48:12.5;let pool; // KP: from here the pool's end repeats, light waves on the water
 vP.addEventListener('ended',()=>{vP.currentTime=KP;vP.play().catch(()=>{})});
 function pickNames(){$$('.gardens').forEach(e=>e.setAttribute('aria-label',pt?'Jardim ou piscina':'Garden or pool'))}
-async function poolInit(){const c=$('#cPool'),r=gl(c,{alpha:false,antialias:false});r.outputColorSpace=T.LinearSRGBColorSpace;const still=await Promise.all(['garden','pool-door'].map(async name=>{const t=raw(new T.Texture(await img(B+'film/'+name+(tall?'-up':'')+'.jpg')));t.needsUpdate=true;return t})),
+async function poolInit(){const c=$('#cPool'),r=gl(c,{alpha:false,antialias:false});r.outputColorSpace=T.LinearSRGBColorSpace;const still=await Promise.all(['garden','pool-door'].map(async name=>{const t=raw(new T.Texture(await img(B+'film/'+name+(tall?'-up':'')+'.jpg'+NEW(name+(tall?'-up':'')))));t.needsUpdate=true;return t})),
   film=[vG,vP].map(v=>{const f={v,t:raw(new T.VideoTexture(v)),on:false},yes=()=>{f.on=true};'requestVideoFrameCallback'in v?v.requestVideoFrameCallback(yes):v.addEventListener('timeupdate',yes,{once:true});return f}),show=i=>film[i].on&&film[i].v.readyState>1?film[i].t:still[i],va=tall?9/16:16/9;
  const u={g:{value:still[0]},f:{value:still[1]},kg:{value:new T.Vector2(1,1)},kf:{value:new T.Vector2(1,1)},as:{value:1},at:{value:new T.Vector2(.5,.4)},R:{value:0},time:{value:0},z:{value:1}};
  const s=quad(`uniform sampler2D g,f;uniform vec2 kg,kf,at;uniform float as,R,time,z;
