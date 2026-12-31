@@ -146,12 +146,12 @@ nav a,nav button{padding:11px 14px;text-decoration:none;font-weight:600;font-siz
 #room{display:none;background:#17120e}#bedGo{opacity:0;visibility:hidden}#bedGo:before{content:"";position:absolute;z-index:-1;left:calc(-1*var(--pad));width:100vw;bottom:calc(-1*(var(--bar) + clamp(24px,4.6vh,48px)));height:30vh;background:linear-gradient(#2e1d0800,#2e1d0885 55%,#2e1d08b0)}#room .pin{overflow:hidden}#room video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#cBed{text-shadow:0 2px 34px #3a2509a6,0 0 7px #3a250973}#cBed:before{content:"";position:absolute;z-index:-1;left:calc(-1*var(--pad));right:calc(-1*var(--pad));top:-9.6vh;height:46vh;background:linear-gradient(#2e1d08a8,#2e1d0870 45%,#2e1d0800)}
 /* choices */
 #own{min-height:100vh;min-height:100svh;background:var(--ember);color:#fff;padding:clamp(66px,9.5vh,110px) var(--pad) clamp(18px,3.4vh,44px);display:flex;flex-direction:column;justify-content:center;gap:clamp(12px,2.4vh,30px)}
-#own .cards{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,1.7vh,26px)}
+#own .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,1.7vh,26px)}
 #own .card{position:relative;aspect-ratio:4/3;border-radius:22px;overflow:hidden;background:#2a1c14}
 #own .card img,#own .card video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 #own .card .b{clip-path:inset(0 100% 0 0);transition:clip-path .9s cubic-bezier(.5,.05,.2,1)}#own .card.on .b{clip-path:inset(0)}
 #own .card:after{content:"";position:absolute;inset:0;background:linear-gradient(#0009,#0000 26%,#0000 70%,#0006);pointer-events:none}
-#own .card>b{position:absolute;z-index:1;left:18px;top:14px;font-size:clamp(17px,4.6vw,24px);font-weight:650}
+#oBath:after{background:linear-gradient(#000c,#0007 15%,#0000 32%,#0000 70%,#0006)!important}#own .card>b{position:absolute;text-shadow:0 1px 10px #0009;z-index:1;left:18px;top:14px;font-size:clamp(17px,4.6vw,24px);font-weight:650}
 #own .pick{position:absolute;z-index:1;left:12px;bottom:12px;background:#17120ecc}#own .pick button{min-height:44px;padding-top:9px;padding-bottom:9px}
 #close{min-height:100vh;background:var(--ember);display:grid;grid-template-columns:1.05fr .95fr;align-items:center;overflow:hidden}
 #close .words{padding:120px var(--pad)}
@@ -272,6 +272,7 @@ the castle</span></div>
   <h2 data-t="own">Make it yours</h2>
   <div class="cards">
   <div class="card" id="oKit"><img src="v3/own/kitchen-green.jpg" width="1080" height="810" loading="lazy" alt=""><img class="b" src="v3/own/kitchen-white.jpg" width="1080" height="810" loading="lazy" alt=""><b data-t="o_kit">Kitchen</b><div class="pick" role="group"><button data-own="0" aria-pressed="true" data-t="green">Green</button><button data-own="1" aria-pressed="false" data-t="white">White</button></div></div>
+  <div class="card" id="oBath"><img src="v3/own/bathroom-stone.jpg" width="1080" height="810" loading="lazy" alt=""><img class="b" src="v3/own/bathroom-green.jpg" width="1080" height="810" loading="lazy" alt=""><b data-t="o_bath">Bathroom</b><div class="pick" role="group"><button data-own="0" aria-pressed="true" data-t="stone">Stone</button><button data-own="1" aria-pressed="false" data-t="green">Green</button></div></div>
   <div class="card" id="oFire"><video id="vFire" muted playsinline preload="none" aria-hidden="true"></video><b data-t="o_fire">Fireplace</b><div class="pick" role="group"><button data-own="0" aria-pressed="true" data-t="o_a">By the garden</button><button data-own="1" aria-pressed="false" data-t="o_b">By the TV</button></div></div>
   </div>
 </section>
