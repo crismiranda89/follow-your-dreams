@@ -3,8 +3,8 @@
 (()=>{const line=document.querySelector('#load .line i'),R=document.documentElement,L=document.getElementById('load'),c=L.querySelector('canvas'),b=document.getElementById('begin'),v=document.getElementById('vHero');
 history.scrollRestoration='manual';
 /* a phone opens an old tab from memory without asking the site: when somebody comes back, look once whether there is a newer page, and take it (never while they write) */
-(()=>{const mine=(document.documentElement.innerHTML.match(/app\.v-(\w+)\.js/)||[])[1];if(!mine)return;let last=0;
-const freshPage=async()=>{if(document.hidden||Date.now()-last<60000)return;last=Date.now();try{const t=await(await fetch(location.pathname,{cache:'no-store'})).text(),now=(t.match(/app\.v-(\w+)\.js/)||[])[1],f=[...document.querySelectorAll('input:not([type=hidden]):not([type=radio]):not([type=checkbox]),textarea')].some(e=>e.value&&e.value!==e.defaultValue);if(!now||now===mine||f||sessionStorage.fresh===now)return;sessionStorage.fresh=now;await fetch(location.href,{cache:'reload'});location.reload()}catch(e){}};
+(()=>{let last=0;
+const freshPage=async()=>{if(document.hidden||Date.now()-last<60000)return;const mine=(document.documentElement.innerHTML.match(/app\.v-(\w+)\.js/)||[])[1];if(!mine)return;last=Date.now();try{const t=await(await fetch(location.pathname,{cache:'no-store'})).text(),now=(t.match(/app\.v-(\w+)\.js/)||[])[1],f=[...document.querySelectorAll('input:not([type=hidden]):not([type=radio]):not([type=checkbox]),textarea')].some(e=>e.value&&e.value!==e.defaultValue);if(!now||now===mine||f||sessionStorage.fresh===now)return;sessionStorage.fresh=now;await fetch(location.href,{cache:'reload'});location.reload()}catch(e){}};
 addEventListener('pageshow',freshPage);document.addEventListener('visibilitychange',freshPage)})();
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,tall=innerWidth/innerHeight<1,B='v3/',name=!tall?'hero':/[?&]film=house/.test(location.search)?'house':'follow';
 if(name==='house')L.style.backgroundImage=`url(${B}film/house-plate.jpg)`;
