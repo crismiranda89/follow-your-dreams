@@ -349,11 +349,16 @@ function frame(ms){requestAnimationFrame(frame);const dt=Math.min(.05,(ms-last)/
  if(seen('price')){const to=450000+50000*choice;shown=Math.abs(shown-to)<60?to:mix(shown,to,1-Math.exp(-dt*7));const v=eur(shown===to?to:Math.round(shown/100)*100);if($('#total').dataset.v!==v){$('#total').dataset.v=v;$('#total').textContent=v;bar()}const q=$('#bar').getBoundingClientRect(),z=cl((H*.96-q.top)/(H*.3))*3.7;$$('#bar u').forEach((e,i)=>e.style.transform=`scaleX(${ss(0,1,z-i)})`)}
  // 5
  {const x=spot();if(x<3.05)hu=1;else if(seen('site')&&house){const k=cl(Math.round(x)-3,0,5),to=k<1?1:k===5?6:k+.95,d=to-hu;hu=RM?to:hu+Math.sign(d)*Math.min(Math.abs(d),dt*Math.min(1.1,Math.abs(d)*2.4+.06));house.draw(hu);const i=Math.max(1,k);if(lastStage!==i){lastStage=i;$('#stage').textContent=STAGE[i][pt?1:0];$('#date').textContent=tx(['','k_next','k_then','k_win','k_then','k_keys'][i])}}} // the house grows to the chosen step
- calendar();works.see();plans?.see();
+ hint(dt);calendar();works.see();plans?.see();
  // 6
  const et=S.close.vt-sy,ev=et<H*.6&&et+S.close.vh>0;if(ev&&!ended&&vE.readyState>1)ended=true;play(vE,ev);
  if(mon&&!document.hidden)mon.draw(goal(),dt);if(meter)meter(ms)}
 let meter=null,hu=1;
+// nobody touched the finished map for 5 s: the page lifts a little, the garden and its title look in from below, and it settles back. Again every 5 s, three times at most, and never once somebody has swiped past the map. Only pictures move, the page does not scroll
+const LIFT=1.9;let idle=0,lift=0,knows=false;addEventListener('touchstart',()=>{idle=0},{passive:true});
+function hint(dt){const q=P[way.i];if(q&&q.y>S.pool.t)knows=true;const on=q?.show&&steps()&&!knows&&!held&&!way.legs.length&&!document.hidden&&Math.abs(scrollY-q.y)<4&&!root.classList.contains('menu')&&pool;idle=on?idle+dt:0;
+ const k=idle%(5+LIFT)-5,n=Math.floor(idle/(5+LIFT)),was=lift;if(on&&k>0&&n<3)lift=ss(0,.7,k)*(1-ss(1.05,LIFT,k));else lift=lift<.004?0:lift*Math.exp(-dt*12);
+ if(!lift&&!was)return;const d=lift*(H*.2+H-innerHeight),a=$('#escape .pin').style,b=$('#pool').style;if(!lift){a.transform=b.transform='';return}a.transform=`translateY(${-d}px)`;b.transform=`translateY(${H-d-(S.pool.t-scrollY)}px)`}
 const ss2=x=>x<.5?x*x+x*.5:1-(1-x)*(1-x)-(1-x)*.5; // both halves meet at .5: they did not, and the map jumped from minute 17 to 21
 
 /* ---------- start ---------- */
