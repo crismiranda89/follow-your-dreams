@@ -21,7 +21,7 @@ const fit=(r,c)=>{const w=c.clientWidth,h=c.clientHeight,D=r.D?Math.min(devicePi
 const S={};const probe=document.createElement('div');probe.style.cssText='position:absolute;top:0;left:0;width:1px;height:100vh;height:100lvh;visibility:hidden;pointer-events:none';document.body.append(probe);
 function measure(){W=root.clientWidth;H=Math.max(innerHeight,probe.offsetHeight);tall=W/H<1;for(const e of $$('section'))S[e.id]={e,t:e.offsetTop,h:e.offsetHeight,tone:e.dataset.tone};const v=$('#close .vid');S.close.vt=S.close.t+v.offsetTop;S.close.vh=v.offsetHeight;stops();if(live)plans?.fit()}
 const pr=(id,y=sy)=>cl((y-S[id].t)/Math.max(1,S[id].h-H)),seen=(id,m=0)=>sy+H>S[id].t-m&&sy<S[id].t+S[id].h+m;
-const NEW=n=>n==='bedroom'||n==='pool-door-up'?'?v=2':'';
+const NEW=n=>n==='bedroom'?'?v=3':n==='pool-door-up'?'?v=2':'';
 const srcs=(v,n)=>{for(const[f,t]of[['.av1.mp4','video/mp4; codecs="av01.0.08M.10"'],['.mp4','video/mp4']]){const s=document.createElement('source');s.src=B+'film/'+n+f+NEW(n);/* phones keep a film for a day: raise the number when the film changes */s.type=t;v.append(s)}v.poster=B+'film/'+n+'.jpg'+NEW(n);v.load()};
 const quad=(frag,uni)=>{const m=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:uni,depthTest:false,vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'precision highp float;varying vec2 v;'+frag}));m.frustumCulled=false;const s=new T.Scene;s.add(m);return s};
 const raw=t=>{t.colorSpace=T.NoColorSpace;t.minFilter=t.magFilter=T.LinearFilter;t.generateMipmaps=false;return t},cam0=new T.Camera;
