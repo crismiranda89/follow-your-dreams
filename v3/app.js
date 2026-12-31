@@ -275,7 +275,7 @@ const nav=$('nav'),TXT=$$('.txt');let navC='',dayD=0,dayL='';let navY=0,navUp=fa
 function lab(e,x,y,o){e.style.opacity=o;if(o>0)e.style.transform=`translate(${x}px,${y}px)`}
 let eT=0; // phone: seconds the picture of the house has been on screen, it comes slowly closer
 function frame(ms){requestAnimationFrame(frame);const dt=Math.min(.05,(ms-last)/1000||.016);last=ms;if(!held)now+=dt;if(way.legs.length)travel(dt);else sy=RM?scrollY:Math.abs(scrollY-sy)>H*3?scrollY:mix(sy,scrollY,1-Math.exp(-dt*9));if(Math.abs(scrollY-sy)<.3)sy=scrollY;
- const y0=sy;let tone='light';for(const k in S)if(S[k].t<=scrollY+36)tone=k==='escape'&&pr(k)>.2?'dark':S[k].tone;if(Math.abs(scrollY-navY)>6){navUp=scrollY>navY&&scrollY>H*.4;navY=scrollY}const nc=(tone==='dark'?'dark':'')+(navUp&&tall?' up':'');if(nc!==navC)nav.className=navC=nc;
+ const y0=sy;let tone='light';for(const k in S)if(S[k].t<=scrollY+36)tone=k==='escape'&&pr(k)>.13?'dark':S[k].tone;if(Math.abs(scrollY-navY)>6){navUp=scrollY>navY&&scrollY>H*.4;navY=scrollY}const nc=(tone==='dark'?'dark':'')+(navUp&&tall?' up':'');if(nc!==navC)nav.className=navC=nc;
  // 1
  const hv=seen('dream');play(vH,hv&&ST.roll&&km<1);play(vK,hv&&kit);if(wd)play(vW,hv&&kit&&(wh||wm>0));if(hv&&hero){hero.draw();const p=ss(.25,1,(y0-S.dream.t)/H),i=p*(tall?5:7);{const o=1-ss(.3,.75,(y0-S.dream.t)/H);$('#hold').style.opacity=o;for(const e of TXT)e.style.opacity=o}$('#dream .pin').style.clipPath=p>0?`inset(${i*.8}vh ${i}vw round ${p*44}px)`:'none'}
  // 2
