@@ -130,7 +130,7 @@ nav a,nav button{padding:11px 14px;text-decoration:none;font-weight:600;font-siz
 .note{margin-top:34px;color:#3d5148}
 
 /* build */
-#build{height:520vh;background:var(--mist);color:var(--ink)}
+#build{position:relative;flex:0 0 500%;height:100%;background:var(--mist);color:var(--ink)}#build .pin{position:sticky;top:auto;left:0;width:20%;height:100%}#build>i{position:absolute;top:0;width:20%;height:100%;pointer-events:none;scroll-snap-align:start;scroll-snap-stop:always}#build>i:nth-of-type(1){left:0%}#build>i:nth-of-type(2){left:20%}#build>i:nth-of-type(3){left:40%}#build>i:nth-of-type(4){left:60%}#build>i:nth-of-type(5){left:80%}
 #build .head{position:absolute;left:var(--pad);top:clamp(76px,11vh,120px);z-index:2}
 #build h2{min-height:.95em}
 #build .note{position:absolute;left:var(--pad);right:var(--pad);bottom:clamp(76px,12vh,120px);margin:0;max-width:24em;z-index:2}
@@ -234,7 +234,10 @@ nav a,nav button{padding:11px 14px;text-decoration:none;font-weight:600;font-siz
 @media(min-aspect-ratio:1/1){#oBath img{object-position:92% 50%}}
 
 /* how it is built: a drawn cut through the trench, then four films from the site; each stops on its last picture and lines name what is there */
-#site{background:var(--sky);color:var(--ink)}
+#site{position:relative;height:100vh;height:100lvh;overflow:hidden;background:var(--sky);color:var(--ink)}
+#belt{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none}#belt::-webkit-scrollbar{display:none}#belt>.st{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always}
+.nx{position:absolute;z-index:3;top:calc((100% - var(--bar))*.36);width:46px;height:46px;display:grid;place-items:center;border-radius:50%;color:var(--ink);background:#fffc}.nx[hidden]{display:none}.nx svg{width:20px;height:20px}#prv{left:calc(var(--pad) + 8px)}#nxt{right:calc(var(--pad) + 8px)}
+@media(min-aspect-ratio:1/1){.nx{top:calc(50% - 23px)}#prv{left:max(6px,calc(var(--pad)*.5 - 23px))}#nxt{right:max(6px,calc(var(--pad)*.5 - 23px))}}
 .st{height:100vh;height:100lvh;padding:max(68px,8.4vh) var(--pad) var(--bar);display:flex;flex-direction:column;gap:clamp(12px,2.4vh,26px);overflow:hidden}
 .st .fr{position:relative;flex:none;width:min(100%,calc((100vh - var(--bar))*.43));aspect-ratio:4/5;border-radius:26px;overflow:hidden;background:#b9c4c4;isolation:isolate}
 .st video,.st .fr>svg{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
@@ -315,7 +318,7 @@ the castle</span></div>
   <div id="pay"><h2 data-t="pay">90% only at the final deed</h2><div id="bar"></div><p class="note" data-t="paynote">An example. We agree the real split with you.</p></div>
 </section>
 
-<section id="site" data-tone="dark">
+<section id="site" data-tone="dark"><div id="belt">
   <div class="st" data-k="trench"><div class="fr cut"><svg viewBox="0 0 864 1080" aria-hidden="true">
    <defs><linearGradient id="so" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8d6a48"/><stop offset="1" stop-color="#5f4530"/></linearGradient>
    <pattern id="pe" width="190" height="170" patternUnits="userSpaceOnUse"><g fill="#3d2b1c" opacity=".34"><ellipse cx="30" cy="34" rx="11" ry="7"/><ellipse cx="128" cy="62" rx="7" ry="5"/><ellipse cx="74" cy="118" rx="14" ry="8"/><circle cx="168" cy="140" r="5"/></g><g fill="#c9a57c" opacity=".3"><circle cx="92" cy="22" r="5"/><circle cx="22" cy="92" r="4"/><ellipse cx="150" cy="104" rx="9" ry="5"/></g></pattern>
@@ -335,15 +338,17 @@ the castle</span></div>
   <div class="st" data-k="ground"><div class="fr"><video muted playsinline preload="none" aria-hidden="true"></video><svg viewBox="0 0 864 1080" aria-hidden="true"><path pathLength="1" class="ln" style="--d:0.1s" d="M318 150L340 750"/><path pathLength="1" class="ln" style="--d:0.15s" d="M326 170L356 740"/><path pathLength="1" class="ln" style="--d:0.2s" d="M330 230L402 755"/><path pathLength="1" class="ln" style="--d:0.25s" d="M334 200L420 775"/><path pathLength="1" class="ln b" style="--d:1.0s" d="M0 722L105 850 200 965 312 1080"/><path pathLength="1" class="ln b2" style="--d:1.7s" d="M190 850L350 755 515 875 330 980Z"/><path pathLength="1" class="ln w" style="--d:0.5s" d="M520 300L330 420"/><circle cx="330" cy="420" r="11" style="--d:0.85s"/><path pathLength="1" class="ln w" style="--d:1.3s" d="M235 660L95 838"/><circle cx="95" cy="838" r="11" style="--d:1.65s"/><path pathLength="1" class="ln w" style="--d:2.0s" d="M640 900L430 862"/><circle cx="430" cy="862" r="11" style="--d:2.35s"/></svg><em data-t="w_start" style="left:60.2%;top:27.8%;--d:0.5s"></em><em data-t="w_beam" style="left:27.2%;top:61.1%;--d:1.3s"></em><em data-t="w_block" style="left:74.1%;top:83.3%;--d:2.0s"></em></div><div class="tx"><p class="k" data-t="k_done"></p><h2 data-t="w_ground"></h2><p data-t="w_groundp"></p></div></div>
   <div class="st" data-k="columns"><div class="fr"><video muted playsinline preload="none" aria-hidden="true"></video><svg viewBox="0 0 864 1080" aria-hidden="true"><path pathLength="1" class="ln" style="--d:0.1s" d="M460 482L508 468 541 1030 492 1036Z"/><path pathLength="1" class="ln b" style="--d:1.0s" d="M70 168L400 187 864 214"/><path pathLength="1" class="ln w" style="--d:0.5s" d="M610 880L515 740"/><circle cx="515" cy="740" r="11" style="--d:0.85s"/><path pathLength="1" class="ln w" style="--d:1.3s" d="M400 95L420 190"/><circle cx="420" cy="190" r="11" style="--d:1.65s"/><path pathLength="1" class="ln w" style="--d:2.0s" d="M190 610L256 760"/><circle cx="256" cy="760" r="11" style="--d:2.35s"/></svg><em data-t="w_column" style="left:69%;top:81.5%;--d:0.5s"></em><em data-t="w_slab" style="left:46.3%;top:8.8%;--d:1.3s"></em><em data-t="w_prop" style="left:22.0%;top:56.5%;--d:2.0s"></em></div><div class="tx"><p class="k" data-t="k_done"></p><h2 data-t="w_columns"></h2><p data-t="w_columnsp"></p></div></div>
   <div class="st" data-k="roof"><div class="fr"><video muted playsinline preload="none" aria-hidden="true"></video><svg viewBox="0 0 864 1080" aria-hidden="true"><path pathLength="1" class="ln" style="--d:0.1s" d="M0 718L864 722"/><path pathLength="1" class="ln" style="--d:0.18s" d="M0 748L864 750"/><path pathLength="1" class="ln" style="--d:0.26s" d="M0 780L864 786"/><path pathLength="1" class="ln" style="--d:0.33999999999999997s" d="M0 830L864 838"/><path pathLength="1" class="ln" style="--d:0.42000000000000004s" d="M0 872L864 882"/><path pathLength="1" class="ln" style="--d:0.5s" d="M0 913L864 925"/><path pathLength="1" class="ln" style="--d:0.58s" d="M0 956L864 972"/><path pathLength="1" class="ln" style="--d:0.75s" d="M340 690L255 1060"/><path pathLength="1" class="ln" style="--d:0.83s" d="M418 690L385 1060"/><path pathLength="1" class="ln" style="--d:0.91s" d="M487 690L487 1060"/><path pathLength="1" class="ln" style="--d:0.99s" d="M552 690L570 1060"/><path pathLength="1" class="ln" style="--d:1.07s" d="M625 700L705 1015"/><path pathLength="1" class="ln" style="--d:1.15s" d="M695 690L800 960"/><path pathLength="1" class="ln b" style="--d:2.0s" d="M0 165L250 160 450 163 864 175"/><path pathLength="1" class="ln w" style="--d:1.2s" d="M560 600L552 790"/><circle cx="552" cy="790" r="11" style="--d:1.5499999999999998s"/><path pathLength="1" class="ln w" style="--d:2.2s" d="M600 90L560 165"/><circle cx="560" cy="165" r="11" style="--d:2.5500000000000003s"/></svg><em data-t="w_mesh" style="left:64.8%;top:55.6%;--d:1.2s"></em><em data-t="w_rail" style="left:69.4%;top:8.3%;--d:2.2s"></em></div><div class="tx"><p class="k" data-t="k_here"></p><h2 data-t="w_roof"></h2><p data-t="w_roofp"></p></div></div>
+  <div id="build"><div class="pin">
+  <canvas id="cBuild" aria-hidden="true"></canvas>
+  <div class="head"><p class="k" id="date"></p><h2 id="stage"></h2></div>
+  <p class="note" data-t="bnote">An animation of what is still to be built.</p>
+</div><i></i><i></i><i></i><i></i><i></i></div></div>
+  <button class="nx" id="prv" hidden><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4l-6 6 6 6"/></svg></button><button class="nx" id="nxt"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4l6 6-6 6"/></svg></button>
 </section>
 <div id="line" class="off"><b></b></div>
 <button id="snd" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z" fill="currentColor"/><path class="s1" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="s0" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
 
-<section id="build" data-tone="dark"><div class="pin">
-  <canvas id="cBuild" aria-hidden="true"></canvas>
-  <div class="head"><p class="k" id="date"></p><h2 id="stage"></h2></div>
-  <p class="note" data-t="bnote">An animation of what is still to be built.</p>
-</div></section>
+
 
 
 <section id="own" data-tone="light">
