@@ -1,0 +1,2 @@
+// made by film-src/desk/desk.sh: the films on the computer page and when each part of the visit starts
+const DESK={"en":{"v":"e0e2b8","t":[["opening",0],["kitchen",16.47],["bedroom",38.24],["map",57.78],["garden",70.21],["pool",75.38],["plans",98.02],["price",105.82],["works",114.02],["own",151.83],["contact",166.81]]},"pt":{"v":"09da6e","t":[["opening",0],["kitchen",16.52],["bedroom",38.21],["map",57.74],["garden",70.16],["pool",75.31],["plans",97.97],["price",105.77],["works",113.97],["own",152.14],["contact",167.11]]}};
