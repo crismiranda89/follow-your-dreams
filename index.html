@@ -192,7 +192,7 @@ nav{position:fixed;z-index:40;top:max(12px,env(safe-area-inset-top));right:calc(
  #own .rail{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;touch-action:pan-x;margin:0 calc(-1*var(--pad));padding:0 calc(100vw - var(--w) - var(--pad)) 0 var(--pad);scroll-padding-left:var(--pad)}#own .rail::-webkit-scrollbar{display:none}
  #room{display:block;height:100vh;height:100lvh}#photo{height:100%}#photo picture{position:absolute;inset:0;z-index:1}#photo picture,#photo video{transform-origin:60% 0;will-change:transform,opacity}#photo picture:after{content:"";position:absolute;inset:0;background:linear-gradient(#12304a59,#12304a40 28%,#12304a00 44%)}#lG span{white-space:pre-line}@media(max-width:385px){#lG b{font-size:30px}#lG span{font-size:14px}}#ring{width:50px;height:50px;margin:-25px}#clock{top:auto;bottom:calc(var(--bar) + clamp(30px,6vh,64px))}
  .pick button{padding-left:clamp(9px,4.4vw,20px);padding-right:clamp(9px,4.4vw,20px);font-size:clamp(13px,3.75vw,16px);white-space:nowrap}
- #escape h2{font-size:14vw}#close h2{font-size:14.4vw}#own h2{font-size:13.6vw}#price h2{font-size:min(11.4vw,7vh)}#total{font-size:min(14.4vw,9vh)}#build h2{font-size:16vw}
+ #escape h2{font-size:14vw;top:18.5vh}#close h2{font-size:14.4vw}#own h2{font-size:13.6vw}#price h2{font-size:min(11.4vw,7vh)}#total{font-size:min(14.4vw,9vh)}#build h2{font-size:16vw}
  #build .note{bottom:calc(var(--bar) + 88px);font-size:15px}
  #fly{right:auto;bottom:auto;transform-origin:0 0;will-change:transform}
  /* a blurred glass pill over a moving picture costs too much on a phone */
@@ -204,7 +204,7 @@ nav{position:fixed;z-index:40;top:max(12px,env(safe-area-inset-top));right:calc(
 #pool .gardens{background:#10241bc7}
 #tree{position:absolute;text-wrap:balance;left:var(--pad);right:var(--pad);bottom:calc(var(--bar) + clamp(30px,6vh,64px) + 68px);font-size:14px;line-height:1.35;font-weight:600;text-shadow:0 1px 3px #06130dcc,0 0 14px #06130db3;transition:opacity .5s}#tree.off{opacity:0}
 .gardens button{min-height:44px}
-@media(max-width:620px){.pick.gardens{width:calc(100vw - 2 * var(--pad));display:flex}.pick.gardens button{flex:1;padding:10px 6px;font-size:16px}.gardens button:last-child{flex:1.4!important}#pool h2{font-size:min(11.2vw,6.6vh)}}
+@media(max-width:620px){.pick.gardens{width:calc(100vw - 2 * var(--pad));display:flex}.pick.gardens button{flex:1;padding:10px 6px;font-size:16px}.gardens button:last-child{flex:1.4!important}#pool h2{font-size:min(12vw,6.6vh);max-width:8.5em}}
 /* plans: the architect's lines, on the price screen */
 #plans{flex:1 1 0;min-height:300px;display:flex;flex-direction:column;margin-top:clamp(12px,2vh,26px)}
 #plans .view{position:relative;flex:1;min-height:0}
@@ -255,9 +255,9 @@ nav{position:fixed;z-index:40;top:max(12px,env(safe-area-inset-top));right:calc(
 #snd svg{width:24px;height:24px}#snd[aria-pressed=false] .s1,#snd[aria-pressed=true] .s0{display:none}
 @media(min-aspect-ratio:1/1){.st{flex-direction:row;align-items:center;gap:clamp(36px,6vw,110px);padding-top:0}.st .fr{width:auto;height:min(80vh,56vw)}.st h2{font-size:clamp(40px,5.6vw,104px)}.st p:not(.k){margin-top:22px;max-width:22em}}
 @media(prefers-reduced-motion:reduce){.st *{transition:none!important;animation:none!important}}
-/* phones held upright: no empty band at the top, the titles sit beside the menu button */
+/* phones held upright: pages with drawings, bars or cards have no empty band at the top, the title sits beside the menu button; over a film or one big picture the title hangs lower */
 @media(max-aspect-ratio:1/1){:root{--top:max(18px,calc(env(safe-area-inset-top) + 6px))}
-#escape h2,#pool h2{top:var(--top);max-width:calc(100% - 2*var(--pad) - 48px)}#own{padding-top:var(--top);justify-content:flex-start}#own .mats{margin-top:auto}#own .spots{margin-bottom:auto}#own h2,#close h2{max-width:calc(100% - 48px)}
+#own{padding-top:var(--top);justify-content:flex-start}#own .mats{margin-top:auto}#own .spots{margin-bottom:auto}#own h2,#close h2{max-width:calc(100% - 48px)}
 #price .first{padding-top:var(--top);padding-bottom:var(--btn);justify-content:flex-start}#price .row{margin-top:0}#price .inc{padding-right:50px}
 #pay{padding-top:var(--top);padding-bottom:calc(var(--bar) + var(--btn));justify-content:flex-start}#pay #total{margin-top:0}#pay h2{margin-top:clamp(28px,6vh,60px)}#pay #bar{gap:clamp(12px,2.2vh,34px);flex:0 1 45vh;align-content:space-between}#pay #bar i{height:clamp(22px,5.2vh,54px);border-radius:14px}#pay #bar u{border-radius:14px}#pay .note{margin:clamp(10px,2vh,22px) 0 0}#pay .gardens{margin-top:auto}#plans{flex:1 1 0!important;height:auto!important;min-height:360px}}
 </style>
