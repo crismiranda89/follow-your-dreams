@@ -2,9 +2,9 @@
 // Only on backwall.studio. Leave yourself out on a phone: open the page once with ?me=1 (?me=0 counts you again). Name a link you share: ?from=whatsapp
 (()=>{const q=new URLSearchParams(location.search);let me=0;try{if(q.has('me'))q.get('me')==='0'?localStorage.removeItem('noStats'):localStorage.setItem('noStats','1');me=localStorage.getItem('noStats')}catch{}
 if(!window.STATS_TEST&&(!/^(www\.)?backwall\.studio$/.test(location.hostname)||me||navigator.webdriver))return;
-const $=s=>document.querySelector(s),exp=/experience/.test(location.pathname),page=exp?'experience':location.pathname==='/'?'studio':/^\/vision/.test(location.pathname)?'vision':'house',t0=performance.now(),old=q.get('s'),sid=/^[a-z0-9]{12}$/.test(old||'')?old:Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>(b%36).toString(36)).join('');
+const $=s=>document.querySelector(s),exp=/experience/.test(location.pathname),page=/\/desktop/.test(location.pathname)?'desktop':exp?'experience':location.pathname==='/'?'studio':/^\/vision/.test(location.pathname)?'vision':'house',t0=performance.now(),old=q.get('s'),sid=/^[a-z0-9]{12}$/.test(old||'')?old:Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>(b%36).toString(36)).join('');
 let from=(q.get('from')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,24);if(!from&&document.referrer)try{const h=new URL(document.referrer).hostname;if(h!==location.hostname)from=h.slice(0,40)}catch{}
-window.FROM=from;if(q.has('s')||q.has('from')||q.has('me')){for(const k of['s','from','me'])q.delete(k);history.replaceState(null,'',location.pathname+(q.size?'?'+q:'')+location.hash)}
+window.FROM=from;window.VISIT=sid;if(q.has('s')||q.has('from')||q.has('me')){for(const k of['s','from','me'])q.delete(k);history.replaceState(null,'',location.pathname+(q.size?'?'+q:'')+location.hash)}
 let box=[];const add=(ev,name,ms=0)=>{box.push([Math.round(performance.now()-t0),ev,name,Math.round(ms)]);if(box.length>=12)send()};
 const send=()=>{if(!box.length)return;const b=JSON.stringify({s:sid,h:location.pathname.split('/')[1]||'-',p:page,f:from,l:document.documentElement.lang,w:innerWidth,e:box});box=[];navigator.sendBeacon?.('/e',b)||fetch('/e',{method:'POST',body:b,keepalive:true}).catch(()=>{})};
 // the screen in the middle of the phone; the long ones have two halves
