@@ -279,7 +279,7 @@ function frame(ms){requestAnimationFrame(frame);const dt=Math.min(.05,(ms-last)/
  const et=S.close.vt-sy,ev=et<H*.6&&et+S.close.vh>0;if(ev&&!ended&&vE.readyState>1)ended=true;play(vE,ev);
  if(mon&&!document.hidden)mon.draw(goal(),dt);if(meter)meter(ms)}
 let meter=null;
-const ss2=x=>x<.5?2*x*x*.5+x*.5:1-(1-x)*(1-x)*.5-(1-x)*.5;
+const ss2=x=>x<.5?x*x+x*.5:1-(1-x)*(1-x)-(1-x)*.5; // both halves meet at .5: they did not, and the map jumped from minute 17 to 21
 
 /* ---------- start ---------- */
 try{const q=new URLSearchParams(location.search).get('lang')||localStorage.casaLang;pt=q==='pt'}catch{}
