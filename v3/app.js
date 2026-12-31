@@ -353,11 +353,11 @@ function frame(ms){requestAnimationFrame(frame);const dt=Math.min(.05,(ms-last)/
  const et=S.close.vt-sy,ev=et<H*.6&&et+S.close.vh>0;if(ev&&!ended&&vE.readyState>1)ended=true;play(vE,ev);
  if(mon&&!document.hidden)mon.draw(goal(),dt);if(meter)meter(ms)}
 let meter=null,hu=1;
-// nobody touched the finished map for 5 s: the page lifts a little, the garden and its title look in from below, and it settles back. Again every 5 s, three times at most, and never once somebody has swiped past the map. Only pictures move, the page does not scroll
-const LIFT=1.9;let idle=0,lift=0,knows=false;addEventListener('touchstart',()=>{idle=0},{passive:true});
-function hint(dt){const q=P[way.i];if(q&&q.y>S.pool.t)knows=true;const on=q?.show&&steps()&&!knows&&!held&&!way.legs.length&&!document.hidden&&Math.abs(scrollY-q.y)<4&&!root.classList.contains('menu');idle=on?pool?idle+dt:Math.min(5,idle+dt):0;
- const k=idle%(5+LIFT)-5,n=Math.floor(idle/(5+LIFT)),was=lift;if(on&&k>0&&n<3)lift=ss(0,.7,k)*(1-ss(1.05,LIFT,k));else lift=lift<.004?0:lift*Math.exp(-dt*12);
- if(!lift&&!was)return;const d=lift*(H*.2+H-innerHeight),a=$('#escape .pin').style,b=$('#pool').style;if(!lift){a.transform=b.transform='';return}a.transform=`translateY(${-d}px)`;b.transform=`translateY(${H-d-(S.pool.t-scrollY)}px)`}
+// nobody touched the finished map for 3 s: the page moves as under a thumb (picks up, is let go while still moving, eases back) and the garden looks in from below. Again after 5 s, three times at most, and never once somebody has swiped past the map. Only pictures move, the page does not scroll
+const WAIT=3,LIFT=1.9,thumb=t=>{if(t<=0)return 0;const d=.4,v=.7,w=5.6,s=t/d;if(s<1)return s*s*(3-2*s)+v*(s*s*s-s*s);t-=d;return(1+(v/d+w)*t)*Math.exp(-w*t)*(1-ss(LIFT-d-.5,LIFT-d,t))};let idle=0,lift=0,knows=false;addEventListener('touchstart',()=>{idle=0},{passive:true});
+function hint(dt){const q=P[way.i];if(q&&q.y>S.pool.t)knows=true;const on=q?.show&&steps()&&!knows&&!held&&!way.legs.length&&!document.hidden&&Math.abs(scrollY-q.y)<4&&!root.classList.contains('menu');idle=on?pool?idle+dt:Math.min(WAIT,idle+dt):0;
+ const q1=Math.max(0,idle-WAIT),k=q1%(5+LIFT),n=Math.floor(q1/(5+LIFT)),was=lift;if(on&&k>0&&k<LIFT&&n<3)lift=thumb(k);else lift=lift<.004?0:lift*Math.exp(-dt*12);
+ if(!lift&&!was)return;const d=lift*(H*.105+H-innerHeight),a=$('#escape .pin').style,b=$('#pool').style;if(!lift){a.transform=b.transform='';return}a.transform=`translateY(${-d}px)`;b.transform=`translateY(${H-d-(S.pool.t-scrollY)}px)`}
 const ss2=x=>x<.5?x*x+x*.5:1-(1-x)*(1-x)-(1-x)*.5; // both halves meet at .5: they did not, and the map jumped from minute 17 to 21
 
 /* ---------- start ---------- */
