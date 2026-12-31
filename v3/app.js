@@ -356,7 +356,7 @@ function frame(ms){requestAnimationFrame(frame);const dt=Math.min(.05,(ms-last)/
 let meter=null,hu=1;
 // nobody touched the finished map for 5 s: the page lifts a little, the garden and its title look in from below, and it settles back. Again every 5 s, three times at most, and never once somebody has swiped past the map. Only pictures move, the page does not scroll
 const LIFT=1.9;let idle=0,lift=0,knows=false;addEventListener('touchstart',()=>{idle=0},{passive:true});
-function hint(dt){const q=P[way.i];if(q&&q.y>S.pool.t)knows=true;const on=q?.show&&steps()&&!knows&&!held&&!way.legs.length&&!document.hidden&&Math.abs(scrollY-q.y)<4&&!root.classList.contains('menu')&&pool;idle=on?idle+dt:0;
+function hint(dt){const q=P[way.i];if(q&&q.y>S.pool.t)knows=true;const on=q?.show&&steps()&&!knows&&!held&&!way.legs.length&&!document.hidden&&Math.abs(scrollY-q.y)<4&&!root.classList.contains('menu');idle=on?pool?idle+dt:Math.min(5,idle+dt):0;
  const k=idle%(5+LIFT)-5,n=Math.floor(idle/(5+LIFT)),was=lift;if(on&&k>0&&n<3)lift=ss(0,.7,k)*(1-ss(1.05,LIFT,k));else lift=lift<.004?0:lift*Math.exp(-dt*12);
  if(!lift&&!was)return;const d=lift*(H*.2+H-innerHeight),a=$('#escape .pin').style,b=$('#pool').style;if(!lift){a.transform=b.transform='';return}a.transform=`translateY(${-d}px)`;b.transform=`translateY(${H-d-(S.pool.t-scrollY)}px)`}
 const ss2=x=>x<.5?x*x+x*.5:1-(1-x)*(1-x)-(1-x)*.5; // both halves meet at .5: they did not, and the map jumped from minute 17 to 21
