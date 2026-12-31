@@ -275,7 +275,7 @@ let live=false;const steps=()=>live&&tall&&!RM&&P.length&&navigator.maxTouchPoin
 const glide=(x,a,b)=>{const v=1/(1-a/2-b/2);return x<a?v*x*x/(2*a):x<1-b?v*(x-a/2):1-v*(1-x)*(1-x)/(2*b)};
 function stops(){const at=(k,p)=>S[k].t+(S[k].h-H)*p,vh=innerHeight,max=root.scrollHeight-vh,pr=S.price,py=$('#pay'),one=$('#price .first'),q=[];
  q.push({y:0},{y:S.room.t},{y:S.escape.t,k:'pic'},{y:at('escape',.885),s:S.escape.t,show:5.6},{y:at('pool',.16),k:0},{y:at('pool',.86),k:1});
- {const d=one.offsetHeight-vh;if(d>40)q.push({y:pr.t});q.push({y:pr.t+Math.max(0,d)})};const nt=$('#pay .note'),a=Math.min(pr.t+py.offsetTop,S.site.t-vh),b=pr.t+nt.offsetTop+nt.offsetHeight+26-vh;if(b>pr.t+8){if(b<=a+4||b>a+140)q.push({y:a});if(b>a+4)q.push({y:b})}
+ {const d=one.offsetHeight-vh;if(d>40)q.push({y:pr.t});q.push({y:pr.t+Math.max(0,d)})};const nt=$('#pay .gardens'),a=Math.min(pr.t+py.offsetTop,S.site.t-vh),b=pr.t+nt.offsetTop+nt.offsetHeight+26-vh;if(b>pr.t+8){if(b<=a+4||b>a+140)q.push({y:a});if(b>a+4)q.push({y:b})}
  q.push({y:S.site.t});
  q.push({y:Math.min(S.own.t,max)});if(S.own.h>vh+40)q.push({y:S.own.t+S.own.h-vh});q.push({y:Math.min(S.close.t,max)});if(max>S.close.t+30)q.push({y:max});P=q;
  if(steps()&&!way.legs.length&&ST.gone&&scrollY>4&&Math.abs(P[way.i]?.y-scrollY)>2&&Math.abs(P[way.i].y-scrollY)<H*.4)scrollTo(0,P[way.i].y)}
