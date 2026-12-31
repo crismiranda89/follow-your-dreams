@@ -208,7 +208,6 @@ var menu=(()=>{const M=$('#menu'),B=$('#burger'),I=$$('#menu [data-go]'),isOpen=
  return{words(){B.ariaLabel=tx(isOpen()?'m_shut':'m_open')}}})();
 for(const a of $$('#quote a'))a.onclick=()=>buzz(12);
 $('#lang').onclick=()=>{pt=!pt;words();try{localStorage.casaLang=pt?'pt':'en'}catch{}};
-$('#hold').onclick=()=>{held=!held;root.classList.toggle('held',held);$('#hold').ariaLabel=held?(pt?'Continuar o filme':'Play the film'):(pt?'Parar o filme':'Pause the film')};
 // back to the first picture: a short fade, then the same film from the start
 let kd=false;function kload(){if(kd||!tall)return;kd=true;srcs(vK,'kitchen');vK.preload='auto'}
 let wd=false;function wload(){if(wd)return;wd=true;srcs(vW,'kitchen-white');vW.preload='auto'}function dots(){for(const b of $$('#fronts button'))b.setAttribute('aria-pressed',(b.dataset.c==='white')===wh)}
@@ -217,7 +216,7 @@ function fronts(w){if(w===wh||!kit)return;wh=w;buzz(10);dots();if(!w)return;wloa
 for(const b of $$('#fronts button'))b.onclick=()=>fronts(b.dataset.c==='white');
 function kitchen(on){if(on===kit||!fin)return;kload();kit=on;buzz(12);root.classList.toggle('kit',on);setTimeout(()=>{const s=$('#kit');s.dataset.t=kit?'living':'kitchen';s.textContent=tx(s.dataset.t);const g=$('#dream .go');g.dataset.t=kit&&tall?'room':'where';g.textContent=tx(g.dataset.t)},on?330:0);if(on){if(vK.currentTime>.05)vK.currentTime=0;vK.play().catch(()=>{})}else vH.play().catch(()=>{})}
 $('#kit').onclick=()=>kitchen(!kit);
-let early=false;function hurry(){if(early||fin)return;early=true;const d=$('#dream');d.classList.add('again');if(held)$('#hold').click();buzz(12);kload();setTimeout(()=>{vH.currentTime=F.line+1.2;const t0=performance.now(),i=setInterval(()=>{const late=performance.now()-t0>8000;if(!fin&&!late)return;clearInterval(i);early=false;if(fin&&sy<H*.3)kitchen(true);d.classList.remove('again')},60)},280)}
+let early=false;function hurry(){if(early||fin)return;early=true;const d=$('#dream');d.classList.add('again');buzz(12);kload();setTimeout(()=>{vH.currentTime=F.line+1.2;const t0=performance.now(),i=setInterval(()=>{const late=performance.now()-t0>8000;if(!fin&&!late)return;clearInterval(i);early=false;if(fin&&sy<H*.3)kitchen(true);d.classList.remove('again')},60)},280)}
 // one calendar for both parts: five steps filmed on site, we are here, five steps drawn
 $('#line').insertAdjacentHTML('beforeend',Array.from({length:9},(_,i)=>`<button style="left:${i/8*100}%" class="${i<3?'done':i===3?'done here':''}"></button>`).join('')+'<span data-t="k_here"></span>');
 // one screen: up or down leaves it, sideways is the next step
@@ -328,7 +327,7 @@ let eT=0; // phone: seconds the picture of the house has been on screen, it come
 function frame(ms){requestAnimationFrame(frame);const dt=Math.min(.05,(ms-last)/1000||.016);last=ms;if(!held)now+=dt;if(way.legs.length)travel(dt);else sy=RM?scrollY:Math.abs(scrollY-sy)>H*3?scrollY:mix(sy,scrollY,1-Math.exp(-dt*9));if(Math.abs(scrollY-sy)<.3)sy=scrollY;
  const y0=sy;let tone='light';for(const k in S)if(S[k].t<=scrollY+36)tone=k==='escape'&&pr(k)>.13?'dark':S[k].tone;const nc=tone==='dark'?'dark':'';if(nc!==navC)nav.className=navC=nc;
  // 1
- const hv=seen('dream');play(vH,hv&&ST.roll&&km<1);play(vK,hv&&kit);if(wd)play(vW,hv&&kit&&(wh||wm>0));if(hv&&hero){hero.draw();const p=ss(.25,1,(y0-S.dream.t)/H),i=p*(tall?5:7);{const o=1-ss(.3,.75,(y0-S.dream.t)/H);$('#hold').style.opacity=o;for(const e of TXT)e.style.opacity=o}$('#dream .pin').style.clipPath=p>0?`inset(${i*.8}vh ${i}vw round ${p*44}px)`:'none'}
+ const hv=seen('dream');play(vH,hv&&ST.roll&&km<1);play(vK,hv&&kit);if(wd)play(vW,hv&&kit&&(wh||wm>0));if(hv&&hero){hero.draw();const p=ss(.25,1,(y0-S.dream.t)/H),i=p*(tall?5:7);{const o=1-ss(.3,.75,(y0-S.dream.t)/H);for(const e of TXT)e.style.opacity=o}$('#dream .pin').style.clipPath=p>0?`inset(${i*.8}vh ${i}vw round ${p*44}px)`:'none'}
  // 2
  if(seen('escape',H*.3)&&map){const p=pr('escape');if(tall){if(!RM&&!held&&p<.2)eT=Math.min(eT+dt,18);const x=1-eT/18;$('#photo picture').style.transform=`scale(${mix(1.16,1.09,x*x)})`}const M=34*Math.pow(ss2(cl((p-.30)/.56)),1),open=ss(.10,.30,p);{const a=S.escape.t+(S.escape.h-H)*.89;map.fly=cl((sy-a)/(S.escape.t+S.escape.h-H-a+H*.5))}if(p>.075||!homeXY[0])map.draw(M,open);homeXY=map.xy(0,0);
   const w=W,h=map.h,ph=$('#photo'),hx=w*.55,hy=h*(tall?.57:.68),q=ss(.08,.19,p),q2=ss(.165,.30,p),R0=Math.hypot(w,h),Rm=Math.min(hx,w-hx,hy,h*(tall?1:1.2)-hy)*.99,rf=Math.min(Rm,h*(tall?.17:.40)),rl=mix(mix(R0,Rm,q),rf,q2),sc=Math.pow((tall?23:37)/rf,q2),X=mix(hx,homeXY[0],q2),Y=mix(hy,homeXY[1],q2);

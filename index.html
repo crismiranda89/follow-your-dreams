@@ -53,8 +53,6 @@ nav{position:fixed;z-index:40;top:max(12px,env(safe-area-inset-top));right:calc(
 #menu [data-go]{min-height:41px;padding:0 14px;text-align:left;font-size:18px;font-weight:600;letter-spacing:-.015em;border-radius:21px;white-space:nowrap}#menu [data-go]:is([aria-current],:active){background:var(--on)}@media(hover:hover){#menu [data-go]:hover{background:var(--on)}}
 #lang{justify-self:start;display:grid;grid-template-columns:1fr 1fr;height:46px;padding:4px 0;margin:0 0 4px 4px;font-size:15px;font-weight:650;border-radius:99px}#lang span{width:42px;height:38px;display:grid;place-items:center;border-radius:99px;opacity:.72}:root[lang=pt] #lang [lang=pt],:root[lang=en] #lang [lang=en]{background:var(--t);color:var(--tint);opacity:1}nav.dark~#menu #lang span{color:var(--ink)}nav.dark~#menu #lang{--t:#0c1914}:root[lang=pt] nav.dark~#menu #lang [lang=pt],:root[lang=en] nav.dark~#menu #lang [lang=en]{color:#fff}
 @media(min-aspect-ratio:1/1){#menu [data-go=m_room]{display:none}}@media(max-height:480px){#menu [data-go]{min-height:36px;font-size:17px}}@media(prefers-reduced-transparency:reduce){#menu{--k:96%!important}}
-#hold{position:absolute;right:var(--pad);bottom:calc(var(--bar) + clamp(24px,4.6vh,48px) + 28px);width:48px;height:48px;border-radius:50%;background:#0c1914a8;display:grid;place-items:center;z-index:3}
-#hold svg{width:18px;height:18px;fill:#fff}#hold .pl{display:none}.held #hold .pl{display:block}.held #hold .pa{display:none}
 
 /* dream */
 #dream{height:190vh;background:var(--forest)}
@@ -81,7 +79,7 @@ nav{position:fixed;z-index:40;top:max(12px,env(safe-area-inset-top));right:calc(
 .nogl #kit{display:none}
 .kit:not(.kin) #dream :is(.go,#kit){opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
 /* phones: during the film no buttons; Explore comes in the living room, and the pause button goes there */
-@media(max-aspect-ratio:1/1){html:not(.fin):not(.nogl) #dream .go{opacity:0;visibility:hidden}#dream .go{transition:background .25s,opacity .5s .3s}.fin #hold{display:none}html .txt{padding-right:0}}
+@media(max-aspect-ratio:1/1){html:not(.fin):not(.nogl) #dream .go{opacity:0;visibility:hidden}#dream .go{transition:background .25s,opacity .5s .3s}html .txt{padding-right:0}}
 #dream canvas,#dream video{transition:opacity .28s}#dream.again :is(canvas,video,.cap){opacity:0!important}#dream.again .cap{transition:opacity .28s}
 @media(min-aspect-ratio:1/1){.cap,#kit{display:none}}
 /* small phones: always one row, so the words never move when the button comes */
@@ -278,7 +276,6 @@ nav{position:fixed;z-index:40;top:max(12px,env(safe-area-inset-top));right:calc(
   <h1 class="sr" data-t="dream">Follow your dreams</h1>
   <p class="cap" id="cMat" data-t="mat">Choose your materials</p><p class="cap" id="cEnd" data-t="end">Until they feel like home</p>
   <div class="txt"><div id="fronts" role="group" aria-label="Kitchen colour"><button data-c="green" aria-pressed="true"><i style="background:#718a62"></i><span data-t="green">Green</span></button><button data-c="white" aria-pressed="false"><i style="background:#e9e4da"></i><span data-t="white">White</span></button></div><p data-t="from">A 3+1 bedroom house near Guimarães, from&nbsp;€450,000</p><a class="go" href="#escape" data-t="where">Where it is</a><button id="kit" data-t="kitchen">Explore kitchen</button><small data-t="cgi">* Computer-generated images</small></div>
-  <button id="hold" aria-label="Pause the film"><svg class="pa" viewBox="0 0 18 18"><path d="M3 1h4v16H3zM11 1h4v16h-4z"/></svg><svg class="pl" viewBox="0 0 18 18"><path d="M4 1l12 8-12 8z"/></svg></button>
 </div></section>
 
 <section id="room" data-tone="light"><div class="pin">
