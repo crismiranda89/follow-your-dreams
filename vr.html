@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0c1914"><title>Inside the house, 360°</title><script>if(/github\.io$/.test(location.hostname))location.replace("https://backwall.studio/one/vr"+location.search+location.hash)</script><link rel="icon" href="data:,">
+<script>{let q=new URLSearchParams(location.search).get('lang');try{q=q||localStorage.casaLang}catch{}document.documentElement.lang=q?q==='pt'?'pt':'en':/^pt/i.test(navigator.language)?'pt':'en'}</script>
+<style>
+:root{--pad:clamp(20px,4.4vw,72px);--ink:#0c1914;--monarch:#ff8a1a;--b:max(18px,env(safe-area-inset-bottom))}
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:var(--ink);overscroll-behavior:none}
+body{color:#fff;font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+button,a{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer}[hidden]{display:none!important}:focus-visible{outline:3px solid var(--monarch);outline-offset:3px}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}#c:active{cursor:grabbing}
+.shade{position:fixed;left:0;right:0;pointer-events:none}.shade.a{top:0;height:120px;background:linear-gradient(#06130db3,#06130d00)}.shade.b{bottom:0;height:min(46vh,330px);background:linear-gradient(#06130d00,#06130d8c 45%,#06130dd9)}
+nav{position:fixed;z-index:2;top:max(12px,env(safe-area-inset-top));left:calc(var(--pad) - 6px);right:calc(var(--pad) - 6px);display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:16px}
+nav>*{min-height:46px;display:flex;align-items:center;padding:0 18px;border-radius:99px;text-decoration:none;background:linear-gradient(145deg,#ffffff3d,#ffffff12 45%,#0c19143d);box-shadow:inset 0 0 0 1px #ffffff40,inset 1px 1.5px 1px #ffffff8c,0 3px 14px #06130d38}
+#lang{padding:0 4px}#lang span{width:38px;height:36px;display:grid;place-items:center;border-radius:99px;font-size:15px;opacity:.8}:root[lang=pt] #lang [lang=pt],:root[lang=en] #lang [lang=en]{background:#fff;color:var(--ink);opacity:1}
+footer{position:fixed;z-index:2;left:0;right:0;bottom:var(--b);pointer-events:none}footer>*{pointer-events:auto}
+h1{font-weight:650;font-size:clamp(46px,8vw,96px);letter-spacing:-.05em;line-height:.93;padding:0 var(--pad);margin-bottom:16px;pointer-events:none;text-wrap:balance}
+#places{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px var(--pad);overscroll-behavior-x:contain}#places::-webkit-scrollbar{display:none}
+#places button{flex:none;min-height:48px;padding:0 19px;border-radius:99px;background:#ffffff2e;font-weight:600;white-space:nowrap;transition:background .25s,color .25s}#places button[aria-pressed=true]{background:#fff;color:var(--ink)}
+#tree{margin:0 var(--pad) 12px;font-size:13px;line-height:1.35;max-width:34em;text-wrap:balance;opacity:.9;pointer-events:none}#tree[hidden]{display:none}#pick{display:flex;flex-wrap:wrap;gap:8px;margin:0 var(--pad) 12px}#pick[hidden]{display:none}#pick div{display:flex;background:#06130d80;border-radius:99px;padding:4px}#pick button{min-height:44px;padding:0 15px;border-radius:99px;font-weight:600;white-space:nowrap;transition:background .25s,color .25s}#pick button[aria-pressed=true]{background:#fff;color:var(--ink)}
+#vr{display:block;min-height:56px;padding:0 28px;border-radius:99px;background:#fff;color:var(--ink);font-weight:650;margin:0 var(--pad) 14px}#vr:hover{background:var(--monarch)}
+#hint{position:fixed;z-index:1;left:0;right:0;top:44%;text-align:center;pointer-events:none;font-weight:600;transition:opacity .4s;text-shadow:0 1px 12px #06130dcc}#hint svg{display:block;width:44px;height:44px;margin:0 auto 6px;filter:drop-shadow(0 2px 8px #06130d99)}.touched #hint,#load:not([hidden])~#hint{opacity:0}
+.line{position:fixed;z-index:3;left:0;right:0;top:env(safe-area-inset-top);height:4px;opacity:0;transition:opacity .3s .2s}.busy .line{opacity:1}#bar{height:100%;background:var(--monarch);transform:scaleX(0);transform-origin:0 0;transition:transform .25s}
+#load{position:fixed;inset:0;background:var(--ink) center/cover no-repeat}#err{display:none;position:fixed;z-index:4;left:var(--pad);right:var(--pad);top:36%;background:#fff;color:var(--ink);border-radius:26px;padding:22px;max-width:420px;margin:auto}.bad #err{display:block}#again{background:var(--ink);color:#fff;border-radius:99px;min-height:48px;padding:0 22px;font-weight:650;margin-top:14px}
+@media(prefers-reduced-motion:no-preference){#hint svg{animation:s 2.6s ease-in-out infinite}@keyframes s{0%,100%{transform:translateX(-22px)}50%{transform:translateX(22px)}}}
+@media(max-height:460px){h1{font-size:34px;margin-bottom:8px}#hint{top:30%}}
+@media(max-height:560px) and (max-width:400px){h1{font-size:28px}}
+</style></head><body class="busy">
+<canvas id="c" aria-label="360°"></canvas><div class="shade a"></div><div class="shade b"></div>
+<div id="load"></div><div class="line"><div id="bar"></div></div>
+<div id="hint"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12m0-.5v-2a1.5 1.5 0 0 1 3 0V12m0-1.500a1.500 1.500 0 0 1 3 0V12m0-.5a1.500 1.500 0 0 1 3 0V16a6 6 0 0 1-6 6h-2a6 6 0 0 1-5-2.700L3.300 14a1.500 1.500 0 0 1 2.500-1.700L8 14.500"/></svg><span data-t="drag">Drag to look around</span></div>
+<nav><a id="back" href="./#close" data-t="back">← The house</a><button id="lang" aria-label="Português / English"><span lang="pt">PT</span><span lang="en">EN</span></button></nav>
+<footer><h1 id="name" aria-live="polite"></h1><p id="tree" hidden data-t="tree"></p><button id="vr" hidden data-t="vr">Enter in VR</button><div id="pick" role="group" hidden></div><div id="places" role="group"></div></footer>
+<div id="err" role="alert"><p id="msg"></p><button id="again" data-t="again">Try again</button></div>
+<script defer src="v3/stats.js"></script><script type="module" src="v3/vr/vr.js"></script></body></html>
