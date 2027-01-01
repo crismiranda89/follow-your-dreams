@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#07120d">
 <meta name="description" content="A 3+1 bedroom house being built near Guimarães: 109 m² inside, on 1,000 m² of land. Estimated price from €450,000: 10% during the building work, 90% at the final deed."><title>Follow your dreams</title>
 <script>if(matchMedia('(hover:hover) and (pointer:fine) and (min-width:900px)').matches&&!/desktop=1/.test(location.search)){window.stop();location.replace('desktop.html'+location.search)}</script>
-<script>if(/lang=pt/.test(location.search))document.documentElement.classList.add('ptw')</script>
+<script>{let q=new URLSearchParams(location.search).get('lang');try{q=q||localStorage.casaLang}catch{}if(q?q==='pt':/^pt/i.test(navigator.language))document.documentElement.classList.add('ptw')}</script>
 <link rel="icon" href="data:,">
 <style>
 :root{--ink:#0c1914;--sky:#e2eaed;--forest:#07120d;--monarch:#ff8a1a;--deep:#7a3600;--water:#0b4c52;--mist:#cdd6d6;--ember:#170d08;--pad:clamp(20px,4.4vw,72px);--bar:0px;--btn:clamp(30px,6vh,64px);--chin:0px;--foot:max(clamp(24px,4.6vh,48px),calc(var(--chin) + 8px))}

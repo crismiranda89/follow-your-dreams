@@ -359,7 +359,7 @@ function hint(dt){const q=P[way.i];if(q&&q.y>S.pool.t)knows=true;const on=q?.sho
 const ss2=x=>x<.5?x*x+x*.5:1-(1-x)*(1-x)-(1-x)*.5; // both halves meet at .5: they did not, and the map jumped from minute 17 to 21
 
 /* ---------- start ---------- */
-try{const g=new URLSearchParams(location.search).get('lang'),q=g||localStorage.casaLang;pt=q==='pt';if(g)localStorage.casaLang=pt?'pt':'en'}catch{}
+{let q;try{const g=new URLSearchParams(location.search).get('lang');q=g;if(g)localStorage.casaLang=g==='pt'?'pt':'en';else q=localStorage.casaLang}catch{}pt=q?q==='pt':/^pt/i.test(navigator.language)}
 setChoice(0);words();measure();addEventListener('resize',measure);addEventListener('load',measure);new ResizeObserver(measure).observe($('main'));
 const vR=$('#vRoom'),RL=18.5,CB=16.2;vR.addEventListener('ended',()=>{vR.currentTime=RL;vR.play().catch(()=>{})}); // RL: the end repeats from here; CB: the line comes in
 // the later films come one by one, each when the visitor gets near it, and none before the opening film has all arrived (unless its screen is already in view)
