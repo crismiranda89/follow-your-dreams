@@ -22,7 +22,7 @@ const S={};const probe=document.createElement('div');probe.style.cssText='positi
 function measure(){W=root.clientWidth;H=Math.max(innerHeight,probe.offsetHeight);tall=W/H<1;for(const e of $$('section'))S[e.id]={e,t:e.offsetTop,h:e.offsetHeight,tone:e.dataset.tone};const v=$('#close .vid');S.close.vt=S.close.t+v.offsetTop;S.close.vh=v.offsetHeight;stops();if(live)plans?.fit()}
 const pr=(id,y=sy)=>cl((y-S[id].t)/Math.max(1,S[id].h-H)),seen=(id,m=0)=>sy+H>S[id].t-m&&sy<S[id].t+S[id].h+m;
 const NEW=n=>n==='bedroom'?'?v=3':n==='pool-door-up'?'?v=3':'';
-const srcs=(v,n)=>{for(const[f,t]of[['.av1.mp4','video/mp4; codecs="av01.0.08M.10"'],['.mp4','video/mp4']]){const s=document.createElement('source');s.src=B+'film/'+n+f+NEW(n);/* phones keep a film for a day: raise the number when the film changes */s.type=t;v.append(s)}v.poster=B+'film/'+n+'.jpg'+NEW(n);v.load()};
+const srcs=(v,n)=>{for(const[f,t]of[...(ST.av1?[['.av1.mp4','video/mp4; codecs="av01.0.08M.10"']]:[]),['.mp4','video/mp4']]){const s=document.createElement('source');s.src=B+'film/'+n+f+NEW(n);/* phones keep a film for a day: raise the number when the film changes */s.type=t;v.append(s)}v.poster=B+'film/'+n+'.jpg'+NEW(n);v.load()};
 const quad=(frag,uni)=>{const m=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:uni,depthTest:false,vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'precision highp float;varying vec2 v;'+frag}));m.frustumCulled=false;const s=new T.Scene;s.add(m);return s};
 const raw=t=>{t.colorSpace=T.NoColorSpace;t.minFilter=t.magFilter=T.LinearFilter;t.generateMipmaps=false;return t},cam0=new T.Camera;
 
@@ -287,7 +287,7 @@ function stops(){const at=(k,p)=>S[k].t+(S[k].h-H)*p,vh=innerHeight,max=root.scr
  q.push({y:0},{y:S.room.t},{y:S.escape.t,k:'pic'},{y:at('escape',.885),s:S.escape.t,show:5.6},{y:at('pool',.16),k:0},{y:at('pool',.86),k:1});
  {const d=one.offsetHeight-vh;if(d>40)q.push({y:pr.t});q.push({y:pr.t+Math.max(0,d)})};const nt=$('#pay .gardens'),a=Math.min(pr.t+py.offsetTop,S.site.t-vh),b=pr.t+nt.offsetTop+nt.offsetHeight+26-vh;if(b>pr.t+8){if(b<=a+4||b>a+140)q.push({y:a});if(b>a+4)q.push({y:b})}
  q.push({y:S.site.t});
- q.push({y:Math.min(S.own.t,max)});if(S.own.h>vh+40)q.push({y:S.own.t+S.own.h-vh});q.push({y:Math.min(S.close.t,max)});if(max>S.close.t+30)q.push({y:max});P=q;
+ q.push({y:Math.min(S.own.t,max)});if(S.own.h>vh+14)q.push({y:S.own.t+S.own.h-vh});q.push({y:Math.min(S.close.t,max)});if(max>S.close.t+30)q.push({y:max});P=q;
  if(steps()&&!way.legs.length&&ST.gone&&scrollY>4&&Math.abs(P[way.i]?.y-scrollY)>2&&Math.abs(P[way.i].y-scrollY)<H*.4)scrollTo(0,P[way.i].y)}
 function ride(l){way.legs=l;way.t=0;way.from=sy;buzz(12)}
 function go(i){i=cl(i,0,P.length-1);if(i===way.i&&!way.legs.length&&Math.abs(P[i].y-scrollY)<4)return;const q=P[i],down=q.y>sy,l=[];way.i=i;pic=q.k==='pic'&&down?0:-1;
@@ -324,7 +324,9 @@ function goal(){const w=RM?0:1,n=now;let x,y,s,sit=false,f=FLY,u=UPV,gone=false,
 const nav=$('nav'),TXT=$$('.txt');let navC='';let lastStage=-1,last=0,dirty=1;
 function lab(e,x,y,o){e.style.opacity=o;if(o>0)e.style.transform=`translate(${x}px,${y}px)`}
 let eT=0; // phone: seconds the picture of the house has been on screen, it comes slowly closer
-function frame(ms){requestAnimationFrame(frame);const dt=Math.min(.05,(ms-last)/1000||.016);last=ms;if(!held)now+=dt;if(way.legs.length)travel(dt);else sy=RM?scrollY:Math.abs(scrollY-sy)>H*3?scrollY:mix(sy,scrollY,1-Math.exp(-dt*9));if(Math.abs(scrollY-sy)<.3)sy=scrollY;
+const LOW=matchMedia('(max-height:579px)'); // short screens, as in index.html
+const PACE=window.PACE={n:0,t:0,slow:0}; // for stats.js: pictures drawn, in how long, and how many came late (over 50 ms)
+function frame(ms){requestAnimationFrame(frame);const gap=ms-last,dt=Math.min(.05,gap/1000||.016);last=ms;if(gap>0&&gap<1000){PACE.n++;PACE.t+=gap;if(gap>50)PACE.slow++}if(!held)now+=dt;if(way.legs.length)travel(dt);else sy=RM?scrollY:Math.abs(scrollY-sy)>H*3?scrollY:mix(sy,scrollY,1-Math.exp(-dt*9));if(Math.abs(scrollY-sy)<.3)sy=scrollY;
  const y0=sy;let tone='light';for(const k in S)if(S[k].t<=scrollY+36)tone=k==='escape'&&pr(k)>.13?'dark':S[k].tone;const nc=tone==='dark'?'dark':'';if(nc!==navC)nav.className=navC=nc;
  // 1
  const hv=seen('dream');play(vH,hv&&ST.roll&&km<1);play(vK,hv&&kit);if(wd)play(vW,hv&&kit&&(wh||wm>0));if(hv&&hero){hero.draw();const p=ss(.25,1,(y0-S.dream.t)/H),i=p*(tall?5:7);{const o=1-ss(.3,.75,(y0-S.dream.t)/H);for(const e of TXT)e.style.opacity=o}$('#dream .pin').style.clipPath=p>0?`inset(${i*.8}vh ${i}vw round ${p*44}px)`:'none'}
@@ -334,7 +336,7 @@ function frame(ms){requestAnimationFrame(frame);const dt=Math.min(.05,(ms-last)/
   ph.style.clipPath=q>0?`circle(${rl}px at ${hx}px ${hy}px)`:'none';ph.style.transform=`translate(${X-hx*sc}px,${Y-hy*sc}px) scale(${sc})`;const ri=$('#ring');ri.style.opacity=ss(.27,.30,p);ri.style.transform=`translate(${X}px,${Y}px)`;
   const hh=$('#escape h2');hh.style.opacity=1-ss(.09,.17,p);hh.style.transform=`translateY(${-ss(.05,.2,p)*90}px)`;
   const L=(k,e,dx,dy)=>{const o=map.R[k],a=ss(o.min-1,o.min-.1,M),[x,y]=map.xy(...o.end);lab(e,cl(x+dx,14,w-e.offsetWidth-14),y+dy+(1-a)*18,a)};
-  if(tall){L('guimaraes',$('#lG'),-34,-144);L('braga',$('#lB'),28-$('#lB').offsetWidth,-122);L('porto',$('#lP'),34,26)}else{L('guimaraes',$('#lG'),104,-62);L('braga',$('#lB'),84,-70);L('porto',$('#lP'),84,16)}
+  if(tall){L('guimaraes',$('#lG'),-34,LOW.matches?-120:-144);L('braga',$('#lB'),28-$('#lB').offsetWidth,-122);L('porto',$('#lP'),34,26)}else{L('guimaraes',$('#lG'),104,-62);L('braga',$('#lB'),84,-70);L('porto',$('#lP'),84,16)}
   lab($('#lHome'),homeXY[0]+(tall?-29:48),homeXY[1]+(tall?34:22),ss(.28,.32,p)*(tall?1-ss(14,20,M):1));const se=map.xy(-3700,-500);lab($('#lSea'),se[0],se[1],tall?0:ss(24,32,M));
   $('#clock').style.opacity=ss(.29,.33,p);$('.osm').style.opacity=ss(.29,.33,p);const mi=Math.round(M);if($('#mins').textContent!=mi)$('#mins').textContent=mi;const a=map.at('porto',M);headXY=map.xy(...a)}
  if(sy<S.escape.t-H*.5)eT=0;
