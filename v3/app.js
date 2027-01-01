@@ -336,7 +336,7 @@ function frame(ms){requestAnimationFrame(frame);const gap=ms-last,dt=Math.min(.0
   ph.style.clipPath=q>0?`circle(${rl}px at ${hx}px ${hy}px)`:'none';ph.style.transform=`translate(${X-hx*sc}px,${Y-hy*sc}px) scale(${sc})`;const ri=$('#ring');ri.style.opacity=ss(.27,.30,p);ri.style.transform=`translate(${X}px,${Y}px)`;
   const hh=$('#escape h2');hh.style.opacity=1-ss(.09,.17,p);hh.style.transform=`translateY(${-ss(.05,.2,p)*90}px)`;
   const L=(k,e,dx,dy)=>{const o=map.R[k],a=ss(o.min-1,o.min-.1,M),[x,y]=map.xy(...o.end);lab(e,cl(x+dx,14,w-e.offsetWidth-14),y+dy+(1-a)*18,a)};
-  if(tall){L('guimaraes',$('#lG'),-34,LOW.matches?-120:-144);L('braga',$('#lB'),28-$('#lB').offsetWidth,-122);L('porto',$('#lP'),34,26)}else{L('guimaraes',$('#lG'),104,-62);L('braga',$('#lB'),84,-70);L('porto',$('#lP'),84,16)}
+  if(tall){L('guimaraes',$('#lG'),-34,LOW.matches?-120:-144);L('braga',$('#lB'),28-$('#lB').offsetWidth,-122);L('porto',$('#lP'),34,LOW.matches?20:26)}else{L('guimaraes',$('#lG'),104,-62);L('braga',$('#lB'),84,-70);L('porto',$('#lP'),84,16)}
   lab($('#lHome'),homeXY[0]+(tall?-29:48),homeXY[1]+(tall?34:22),ss(.28,.32,p)*(tall?1-ss(14,20,M):1));const se=map.xy(-3700,-500);lab($('#lSea'),se[0],se[1],tall?0:ss(24,32,M));
   $('#clock').style.opacity=ss(.29,.33,p);$('.osm').style.opacity=ss(.29,.33,p);const mi=Math.round(M);if($('#mins').textContent!=mi)$('#mins').textContent=mi;const a=map.at('porto',M);headXY=map.xy(...a)}
  if(sy<S.escape.t-H*.5)eT=0;
