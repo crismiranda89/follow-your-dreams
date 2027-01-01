@@ -345,7 +345,8 @@ function frame(ms){requestAnimationFrame(frame);const gap=ms-last,dt=Math.min(.0
  if(tall){const on=seen('room');play(vR,on);if(on){const o=RM?1:ss(CB,CB+.9,vR.currentTime),g=$('#bedGo').style;$('#cBed').style.opacity=g.opacity=o;g.visibility=o>.05?'visible':'hidden'}else if(!RM&&sy<S.room.t&&vR.currentTime>.1&&!vR.seeking)vR.currentTime=0}
  if(fon)hearth();
  // 3
- const pv=seen('pool',H*.4);{const p=pr('pool'),o=pv&&p>.36;play(vG,pv&&p<.8);play(vP,o);if(!o&&!vP.seeking&&vP.readyState&&vP.currentTime>.05&&!RM){vP.pause();vP.currentTime=0}}touch=[W*(tall?.60:.615),H*(tall?.60:.56)];if(pv&&pool){const p=pr('pool'),R=ss(.38,.74,p),on=p>.5;pool.draw(R,touch[0],touch[1],p);$('#hG').className=$('#tree').className=p>.44?'off':'';$('#hP').className=on?'':'off';$$('[data-pick]').forEach(b=>b.setAttribute('aria-pressed',(+b.dataset.pick===1)===on));}
+ const pv=seen('pool',H*.4);{const p=pr('pool'),o=pv&&p>.36;play(vG,pv&&p<.8);play(vP,o&&seen('pool',-2)); // rests behind the plans and goes on from there
+ if(!o&&!vP.seeking&&vP.readyState&&vP.currentTime>.05&&!RM){vP.pause();vP.currentTime=0}}touch=[W*(tall?.60:.615),H*(tall?.60:.56)];if(pv&&pool){const p=pr('pool'),R=ss(.38,.74,p),on=p>.5;pool.draw(R,touch[0],touch[1],p);$('#hG').className=$('#tree').className=p>.44?'off':'';$('#hP').className=on?'':'off';$$('[data-pick]').forEach(b=>b.setAttribute('aria-pressed',(+b.dataset.pick===1)===on));}
  // 4
  if(seen('price')){const to=450000+50000*choice;shown=Math.abs(shown-to)<60?to:mix(shown,to,1-Math.exp(-dt*7));const v=eur(shown===to?to:Math.round(shown/100)*100);if($('#total').dataset.v!==v){$('#total').dataset.v=v;$('#total').textContent=v;bar()}const q=$('#bar').getBoundingClientRect(),z=cl((H*.96-q.top)/(H*.3))*3.7;$$('#bar u').forEach((e,i)=>e.style.transform=`scaleX(${ss(0,1,z-i)})`)}
  // 5
