@@ -54,6 +54,8 @@ const plate=getComputedStyle(L).backgroundImage.slice(5,-2);
 Promise.all([pic('f',B+'film/'+name+'.jpg').then(i=>S.poster=i),pic('b',plate),tall?pic('m',B+(name==='house'?'img/wing-map-house.png':'img/wing-map.png')):0]).then(()=>{ok=!!g;had=true});
 /* the menu while the page loads (owner, 2 Jan 2027: number 2 of three). Every screen is a small page: drawn in lines, then filled from the top as its own files arrive. A finished one opens at once;
    one that is not ready goes first and opens by itself. When all are ready the button shows, and a tap anywhere starts from the beginning: the pages fly into the menu, which closes over them */
+// the first words in Portuguese do not wait for the page code
+if(R.classList.contains('ptw')){const p=L.querySelector(':scope>p');p.textContent='A carregar a sua experiência';p.classList.add('on')}
 const M=(()=>{const menu=document.getElementById('menu');if(!tall||!menu||!g)return null;
 const F=n=>B+'film/'+n+'.jpg',lang=R.classList.contains('ptw')?'pt':'en',
 // what each screen needs before it can show itself in full quality; the later films come when somebody gets there

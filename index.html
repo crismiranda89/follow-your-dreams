@@ -37,8 +37,9 @@ html:not(.wait) #load{background:none;pointer-events:none}
 #load .line{position:absolute;left:0;right:0;top:env(safe-area-inset-top);height:4px;background:#0c191426;transition:opacity .6s .15s,height .2s}
 #load .line i{display:block;height:100%;background:var(--monarch);transform:scaleX(0);transform-origin:0 0}
 #load>p{position:absolute;left:var(--pad);top:calc(max(14px,env(safe-area-inset-top)) + 11px);color:var(--ink);font-weight:600;font-size:17px;transition:opacity .5s}
+#load>p:after{content:"...";display:inline-block;animation:dots 1.5s steps(1) infinite}@keyframes dots{0%{clip-path:inset(0 100% 0 0)}25%{clip-path:inset(0 66% 0 0)}50%{clip-path:inset(0 33% 0 0)}75%,to{clip-path:inset(0)}}@media(prefers-reduced-motion:reduce){#load>p:after{animation:none}}
 /* a Portuguese link never flashes English first */
-.ptw:not(.app) #load :is(p,.go,small){opacity:0}
+.ptw:not(.app) #load :is(.txt p,.go,small),.ptw #load>p:not(.on){opacity:0}
 #load.can>p,#load.can .line{opacity:0}#load.want .line{height:8px}
 #load .go{pointer-events:auto}
 /* the button is there when the page is */
@@ -63,9 +64,9 @@ html:not(.wait) #load{background:none;pointer-events:none}
 #mini .more{display:grid;grid-template-rows:1fr 1fr 11px;gap:8px;min-height:0}#mini .more a{display:grid;place-items:center;border-radius:12px;background:#ffffff2e;color:#fff;font-size:15px;font-weight:650;text-decoration:none;min-height:0}
 .ptw:not(.app) #mini span{opacity:0}.jump #load>:not(canvas){opacity:0!important;transition:opacity .12s!important}
 #zoom{position:fixed;z-index:80;border-radius:12px;background:top center/cover no-repeat;transition:left .46s cubic-bezier(.3,0,.1,1),top .46s cubic-bezier(.3,0,.1,1),width .46s cubic-bezier(.3,0,.1,1),height .46s cubic-bezier(.3,0,.1,1),border-radius .46s,opacity .4s}#zoom.big{left:0!important;top:0!important;width:100vw!important;height:100lvh!important;border-radius:0}#zoom.out{opacity:0;pointer-events:none}
-/* the same pages, small, in the menu: that is where they fly */
-.pages #menu [data-go]{--ph:31px;padding-left:10px}.pages #menu [data-go]:before{content:"";display:inline-block;vertical-align:middle;width:calc(var(--ph)*.56);height:var(--ph);margin:-4px 11px -2px 0;border-radius:3.5px;background:#ffffff26 var(--pg,none) top center/cover no-repeat;box-shadow:0 0 0 1px #ffffff59}
-.pages nav.dark~#menu [data-go]:before{box-shadow:0 0 0 1px #0c191426}@media(max-height:600px){.pages #menu [data-go]{--ph:26px}}
+/* the same pages, small, in the menu: only while they fly in and the menu closes (.stow); the menu itself is names only */
+.stow #menu [data-go]{--ph:31px;padding-left:10px}.stow #menu [data-go]:before{content:"";display:inline-block;vertical-align:middle;width:calc(var(--ph)*.56);height:var(--ph);margin:-4px 11px -2px 0;border-radius:3.5px;background:#ffffff26 var(--pg,none) top center/cover no-repeat;box-shadow:0 0 0 1px #ffffff59}
+.stow nav.dark~#menu [data-go]:before{box-shadow:0 0 0 1px #0c191426}@media(max-height:600px){.stow #menu [data-go]{--ph:26px}}
 .stow #menu [data-go]{color:transparent;transition:none}.stow #menu [data-go]:before{opacity:0}.stow #menu .in{color:inherit;transition:color .22s;animation:landed .5s}.stow #menu .in:before{opacity:1}@keyframes landed{0%{background:#ffffff66}}
 
 #load~main .txt{opacity:0!important}
