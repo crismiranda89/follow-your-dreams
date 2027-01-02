@@ -51,7 +51,7 @@ html:not(.wait) #load{background:none;pointer-events:none}
 .pages #load:before{content:"";position:absolute;inset:0;background:linear-gradient(#0c191470,#0c19143d 65%,#0c191400 85%);transition:opacity .4s}.pages.leaving #load:before{opacity:0}.pages #load>p{color:#fff}
 #mini{position:absolute;left:var(--pad);right:var(--pad);top:calc(max(14px,env(safe-area-inset-top)) + 40px);height:min(66svh,560px);max-height:calc(100svh - 236px);display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);gap:10px 12px}
 #mini:not(.fly){max-width:540px}.leaving #mini:not(.fly){opacity:0;transition:opacity .25s}
-#mini.fly{max-width:540px;position:fixed;z-index:62;pointer-events:none}#mini.fly span{opacity:0!important}
+#mini.fly{max-width:540px;position:fixed;z-index:62;pointer-events:none}#mini.fly span{visibility:hidden}#mini.fly .s{transform-origin:0 108%}#mini.fly .more a{color:transparent}#mini.fly em{position:fixed;left:0;top:0;transform-origin:0 50%;font-style:normal;white-space:nowrap;text-shadow:0 1px 8px #06130d59;will-change:transform}
 #mini button{display:grid;grid-template-rows:1fr 19px;padding:0;min-height:0;min-width:0;color:#fff;text-align:left;font-size:min(12.5px,3.05vw);font-weight:650;letter-spacing:-.025em}
 #mini .s{position:relative;min-height:0;border-radius:12px;overflow:hidden;background:#ffffff1f}
 #mini .s svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#fff;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
@@ -64,10 +64,9 @@ html:not(.wait) #load{background:none;pointer-events:none}
 #mini .more{display:grid;grid-template-rows:1fr 1fr 11px;gap:8px;min-height:0}#mini .more a{display:grid;place-items:center;border-radius:12px;background:#ffffff2e;color:#fff;font-size:15px;font-weight:650;text-decoration:none;min-height:0}
 .ptw:not(.app) #mini span{opacity:0}.jump #load>:not(canvas){opacity:0!important;transition:opacity .12s!important}
 #zoom{position:fixed;z-index:80;border-radius:12px;background:top center/cover no-repeat;transition:left .46s cubic-bezier(.3,0,.1,1),top .46s cubic-bezier(.3,0,.1,1),width .46s cubic-bezier(.3,0,.1,1),height .46s cubic-bezier(.3,0,.1,1),border-radius .46s,opacity .4s}#zoom.big{left:0!important;top:0!important;width:100vw!important;height:100lvh!important;border-radius:0}#zoom.out{opacity:0;pointer-events:none}
-/* the same pages, small, in the menu: only while they fly in and the menu closes (.stow); the menu itself is names only */
-.stow #menu [data-go]{--ph:31px;padding-left:10px}.stow #menu [data-go]:before{content:"";display:inline-block;vertical-align:middle;width:calc(var(--ph)*.56);height:var(--ph);margin:-4px 11px -2px 0;border-radius:3.5px;background:#ffffff26 var(--pg,none) top center/cover no-repeat;box-shadow:0 0 0 1px #ffffff59}
-.stow nav.dark~#menu [data-go]:before{box-shadow:0 0 0 1px #0c191426}@media(max-height:600px){.stow #menu [data-go]{--ph:26px}}
-.stow #menu [data-go]{color:transparent;transition:none}.stow #menu [data-go]:before{opacity:0}.stow #menu .in{color:inherit;transition:color .22s;animation:landed .5s}.stow #menu .in:before{opacity:1}@keyframes landed{0%{background:#ffffff66}}
+/* the closing: every screen collapses into its name, the names fly to their lines in the menu and slot in (.in), then the menu closes (owner, 2 Jan 2027). Only names move, so the menu is always the real one */
+.stow #menu [data-go]:not(.in),.stow #menu .ex a:not(.in,:last-child){color:transparent}.stow #menu .ex a:not(.in,:last-child){background:none}.stow #menu [data-go].in{animation:slot .34s ease-out}@keyframes slot{0%{background-color:#ffffff4d}}.stow #menu .ex a:last-child{animation:late .3s .4s backwards}@keyframes late{0%{opacity:0}}
+:root.stow.menu #menu .sheet{transition:transform .44s cubic-bezier(.2,.9,.3,1),opacity .26s}
 
 #load~main .txt{opacity:0!important}
 
