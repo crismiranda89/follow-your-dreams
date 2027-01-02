@@ -94,40 +94,45 @@ return{busy:()=>busy,share:()=>T.reduce((a,o)=>a+o.got/o.n,0)/T.length,ready:()=
   u.animate([{opacity:0},{opacity:0,offset:.3},{opacity:1}],{duration:d*.75,fill:'backwards'});
   G.animate([{transform:'none',opacity:1},{opacity:1,offset:.82},{transform:`translate(${x}px,${y}px) scale(${k})`,opacity:0}],{duration:d,easing:'cubic-bezier(.6,0,.3,1)',fill:'both'}).onfinish=()=>{G.remove();u.animate([{transform:'none'},{transform:'scale(1.16)',offset:.4},{transform:'none'}],{duration:320,easing:'ease-in-out'});done()}})}}})();
 /* try: how the start button forms. 1 drawn in lines  2 filled by a light  3 sparks that gather in its shape
+   One thing at a time (owner, 2 Jan 2027: "the animation on top should happen fully before the button animation"): the button is a still, faint shape until the screens are in the menu button and the fog is gone
    The real button and its real word stand in their final place from the first frame; the layers lie inside the button, behind the word */
 const TV=RM?2:Math.min(3,+(new URLSearchParams(location.search).get('v')||1)||1),forge=(()=>{if(!M)return null;
 const x01=x=>Math.min(1,Math.max(0,x)),soft=x=>x*x*(3-2*x),lab=document.createElement('span'),el=(n,c,h='')=>{const e=document.createElement(n);e.className=c;e.innerHTML=h;e.setAttribute('aria-hidden','true');b.append(e);return e};
 lab.textContent=R.classList.contains('ptw')?'Começar':b.textContent;lab.dataset.t=b.dataset.t;b.removeAttribute('data-t');const en=document.createElement('i');en.hidden=true;en.dataset.t=lab.dataset.t;en.textContent=b.textContent;b.replaceChildren(lab,en); // en: app.js learns the English word from it
 const w=b.offsetWidth,h=b.offsetHeight,A=[],P=[];let D=1,k,bang=0,full=false;
-if(TV===1){const q=h/2,e=.8;A.push(...el('div','in',`<svg viewBox="0 0 ${w} ${h}"><path pathLength="1" d="M${w/2} ${h-e}H${q}A${q-e} ${q-e} 0 0 1 ${q} ${e}H${w/2}"/><path pathLength="1" d="M${w/2} ${h-e}H${w-q}A${q-e} ${q-e} 0 0 0 ${w-q} ${e}H${w/2}"/><circle r="2.6"/><circle r="2.6"/></svg>`).querySelectorAll('path,circle'));lab.style.clipPath='inset(-9px 100% -9px 0)'}
-if(TV===2){el('div','in glass');A.push(el('div','in light'));A.push(el('div','in hid','<i class="edge"></i>').firstChild);lab.style.opacity=.35}
-if(TV===3){D=Math.min(2,devicePixelRatio||1);const c=el('canvas','');c.width=(w+16)*D;c.height=(h+16)*D;k=c.getContext('2d');lab.style.opacity=0;
+if(TV===1){const q=h/2,e=.8;A.push(...el('div','in',`<svg viewBox="0 0 ${w} ${h}"><path pathLength="1" d="M${w/2} ${h-e}H${q}A${q-e} ${q-e} 0 0 1 ${q} ${e}H${w/2}"/><path pathLength="1" d="M${w/2} ${h-e}H${w-q}A${q-e} ${q-e} 0 0 0 ${w-q} ${e}H${w/2}"/><circle r="2.6"/><circle r="2.6"/></svg>`).querySelectorAll('path,circle'));}
+if(TV===2){A.push(el('div','in light'));A.push(el('div','in hid','<i class="edge"></i>').firstChild);}
+if(TV===3){D=Math.min(2,devicePixelRatio||1);const c=el('canvas','');c.width=(w+16)*D;c.height=(h+16)*D;k=c.getContext('2d');
  // a grain starts close to its place, never outside the button's own strip, so none passes over the words
  const q=h/2,edge=u=>{const s=w-h,o=Math.PI*q,d=u*(2*s+2*o);if(d<s)return[q+d,0];if(d<s+o){const a=(d-s)/q-Math.PI/2;return[w-q+Math.cos(a)*q,q+Math.sin(a)*q]}if(d<2*s+o)return[w-q-(d-s-o),h];const a=(d-2*s-o)/q+Math.PI/2;return[q+Math.cos(a)*q,q+Math.sin(a)*q]};
- for(let i=0;i<620;i++){const u=Math.random(),on=i<430,[x,y]=on?edge(Math.random()):[q*.6+Math.random()*(w-q*1.2),3+Math.random()*(h-6)];P.push({x,y,sx:x01((x+(Math.random()-.5)*90)/w)*w,sy:-6+Math.random()*(h+12),u:u*.82,t:-1,s:on?1.7:1.2,al:on?.95:.55,o:Math.random()<.45,f:Math.random()*6.3})}}
+ for(let i=0;i<620;i++){const u=Math.random(),on=i<430,[x,y]=on?edge(Math.random()):[q*.6+Math.random()*(w-q*1.2),3+Math.random()*(h-6)];P.push({x,y,sx:x01((x+(Math.random()-.5)*90)/w)*w,sy:-6+Math.random()*(h+12),u:u*.41,t:-1,s:on?1.7:1.2,al:on?.95:.55,o:Math.random()<.45,f:Math.random()*6.3})}}
 const fill=el('div','in fill');
-const dust=now=>{k.setTransform(D,0,0,D,8*D,8*D);k.clearRect(-8,-8,w+16,h+16);const out=bang?x01(1-(now-bang)/.4):1;for(const q of P){if(q.t<0)continue;const a=x01((now-q.t)/1.1),e=1-Math.pow(1-a,3);k.globalAlpha=Math.min(1,a*3)*q.al*out;k.fillStyle=q.o?'#ff9a38':'#fff';const x=q.sx+(q.x-q.sx)*e+Math.sin(now*2.3+q.f)*.3,y=q.sy+(q.y-q.sy)*e+Math.cos(now*1.9+q.f)*.3;k.fillRect(x-q.s/2,y-q.s/2,q.s,q.s)}return out>0};
-return{step(p,dt,now){
-  if(TV===1){const a=x01(p/.9),z=x01((p-.25)/.7);for(const i of[0,1]){const e=A[i];e.style.strokeDasharray=1;e.style.strokeDashoffset=1-a;const n=e.getTotalLength()*a,c=e.getPointAtLength(n);A[i+2].setAttribute('cx',c.x);A[i+2].setAttribute('cy',c.y);A[i+2].style.opacity=a>0&&a<1?1:0}lab.style.clipPath=`inset(-9px ${(100-100*soft(z)).toFixed(1)}% -9px 0)`}
-  if(TV===2){A[0].style.clipPath=`inset(0 ${(100-p*100).toFixed(2)}% 0 0)`;A[1].style.transform=`translateX(${(p*w).toFixed(1)}px)`;A[1].style.opacity=p>.005&&p<.995?1:0;lab.style.opacity=.35+.65*p}
-  if(TV===3){for(const q of P)if(q.t<0&&q.u<p)q.t=now;lab.style.opacity=soft(x01((p-.35)/.6));dust(now)}},
+const dust=now=>{k.setTransform(D,0,0,D,8*D,8*D);k.clearRect(-8,-8,w+16,h+16);const out=bang?x01(1-(now-bang)/.4):1;for(const q of P){if(q.t<0)continue;const a=x01((now-q.t)/.7),e=1-Math.pow(1-a,3);k.globalAlpha=Math.min(1,a*3)*q.al*out;k.fillStyle=q.o?'#ff9a38':'#fff';const x=q.sx+(q.x-q.sx)*e+Math.sin(now*2.3+q.f)*.3,y=q.sy+(q.y-q.sy)*e+Math.cos(now*1.9+q.f)*.3;k.fillRect(x-q.s/2,y-q.s/2,q.s,q.s)}return out>0};
+lab.style.opacity=.4;
+const step=(p,now)=>{lab.style.opacity=.4+.6*soft(x01((p-.2)/.7));
+  if(TV===1){const a=soft(p);for(const i of[0,1]){const e=A[i];e.style.strokeDasharray=1;e.style.strokeDashoffset=1-a;e.style.opacity=a>0?1:0;const n=e.getTotalLength()*a,c=e.getPointAtLength(n);A[i+2].setAttribute('cx',c.x);A[i+2].setAttribute('cy',c.y);A[i+2].style.opacity=a>0&&a<1?1:0}}
+  if(TV===2){p=soft(p);A[0].style.clipPath=`inset(0 ${(100-p*100).toFixed(2)}% 0 0)`;A[1].style.transform=`translateX(${(p*w).toFixed(1)}px)`;A[1].style.opacity=p>.005&&p<.995?1:0}
+  if(TV===3){for(const q of P)if(q.t<0&&q.u<p)q.t=now;dust(now)}};
+if(!RM)step(0,0);
+return{lit(){lab.style.opacity=1},
+ run(){if(RM)return this.done();const t0=performance.now(),d=TV===3?1200:950,go=()=>{if(full||S.begun||S.tapped)return;const t=performance.now(),p=x01((t-t0)/d);step(p,t/1000);if(p<1)requestAnimationFrame(go);else this.pop()};go()},
  // ready: the colour comes, the shape and the word stay where they are
- pop(){lab.style.clipPath='';lab.style.opacity='';if(RM)return this.done();const o={duration:TV===1?420:TV===2?340:300,easing:'cubic-bezier(.3,0,.2,1)',fill:'both'},hot=[{backgroundColor:'#ffc27d'},{backgroundColor:'#ff8a1a'}];
+ pop(){lab.style.opacity='';const o={duration:TV===1?420:TV===2?340:300,easing:'cubic-bezier(.3,0,.2,1)',fill:'both'},hot=[{backgroundColor:'#ffc27d'},{backgroundColor:'#ff8a1a'}];
   fill.animate(TV===1?[{clipPath:`inset(${h*.3}px ${w*.47}px round 27px)`},{clipPath:`inset(0px ${w*.34}px round 27px)`,offset:.3},{clipPath:'inset(0px 0px round 27px)'}]:TV===2?[{clipPath:'inset(0 0 0 100% round 27px)'},{clipPath:'inset(0 0 0 0% round 27px)'}]:[{clipPath:'inset(0)',opacity:0},{clipPath:'inset(0)',opacity:1}],o).onfinish=()=>this.done();fill.animate(hot,{duration:620,easing:'ease-out'});
   lab.animate([{color:'#fff'},{color:'#0c1914'}],{duration:160,delay:TV===1?0:TV===2?100:60,fill:'both'});
   if(TV===3){bang=performance.now()/1000;const go=()=>{if(!full&&dust(performance.now()/1000))requestAnimationFrame(go)};go()}},
- done(){if(full)return;full=true;b.classList.add('full');const c=getComputedStyle(fill).backgroundColor;if(!RM&&!S.tapped)b.animate([{backgroundColor:c},{backgroundColor:'#ff8a1a'}],{duration:220});lab.getAnimations().forEach(a=>a.cancel());[...b.children].forEach(e=>e!==lab&&e.remove())}}})();
+ done(){if(full)return;full=true;lab.style.opacity='';b.classList.add('full');R.classList.add('formed');const c=getComputedStyle(fill).backgroundColor;if(!RM&&!S.tapped)b.animate([{backgroundColor:c},{backgroundColor:'#ff8a1a'}],{duration:220});lab.getAnimations().forEach(a=>a.cancel());[...b.children].forEach(e=>e!==lab&&e.remove())}}})();
 /* everything is here: the screens collapse by themselves and the fog opens on the first picture; the film waits for a tap */
-let clear,stowed;const seen=Promise.all([new Promise(r=>clear=r),new Promise(r=>stowed=r)]).then(()=>{R.classList.add('seen')});
+let clear,stowed;const seen=Promise.all([new Promise(r=>clear=r),new Promise(r=>stowed=r)]).then(()=>{R.classList.add('seen');if(!S.tapped&&!S.begun)forge?.run()});
 const peek=()=>{if(!M||S.begun||S.peek||M.busy())return;S.rest=true;R.classList.add('rest');let away=RM;if(RM)stowed();else M.stow().then(()=>{away=true;stowed()});const t=performance.now(),go=()=>{if(S.begun)return;if(away&&(S.live&&(Math.abs(am)<.03||RM)||performance.now()-t>1600)){S.peek=true;R.classList.add('peek')}else requestAnimationFrame(go)};go()};
 /* the menu works before the film: another screen goes straight there, "start" starts */
 if(M){document.getElementById('menu').addEventListener('click',e=>{const k=e.target.closest('[data-go]')?.dataset.go;if(!k||S.begun)return;e.stopPropagation();S.menu(false);if(k==='m_home')return begin();begin(true);S.to(k)},true);
  const sw=document.createElement('div');sw.id='sw';for(const n of[1,2,3]){const a=document.createElement('a'),u=new URL(location.href);u.searchParams.set('v',n);a.href=u.href;a.textContent=n;a.ariaLabel='Test '+n;if(n===TV)a.setAttribute('aria-current','true');a.addEventListener('click',e=>e.stopPropagation());sw.append(a)}L.append(sw)}
 let last=0,t=0,r=0,am=0,ph=0;const ease=x=>x*x*(3-2*x);
 function draw(ms){if(S.gone||S.clear)return;requestAnimationFrame(draw);const dt=Math.min(.05,(ms-last)/1000||.016);last=ms;if(!RM)t+=dt;
- const to=S.q>=1&&S.app&&(!M||M.ready())?1:(M?S.q*.65+M.share()*.35:S.q)*.96;if(had)S.p=Math.min(to,S.p+dt/1.9);if(!S.begun)M?.step(ms/1000,dt);if(!S.can)forge?.step(S.p,dt,ms/1000);line.style.transform=`scaleX(${S.p})`;
- if(!S.can&&(S.p>=1||ms-beat>15000)){S.can=true;L.classList.add('can');b.removeAttribute('aria-disabled');forge?.pop();if(M)setTimeout(peek,RM?250:720);if(S.want)begin()}
- if(S.peek&&!S.shown){r=Math.min(1,r+dt/(RM?.4:1.5));if(r>=1){S.clear=true;c.remove();g?.getExtension('WEBGL_lose_context')?.loseContext();clear();return}}
+ const to=S.q>=1&&S.app&&(!M||M.ready())?1:(M?S.q*.65+M.share()*.35:S.q)*.96;if(had)S.p=Math.min(to,S.p+dt/1.9);if(!S.begun)M?.step(ms/1000,dt);line.style.transform=`scaleX(${S.p})`;
+ if(!S.can&&(S.p>=1||ms-beat>15000)){S.can=true;L.classList.add('can');b.removeAttribute('aria-disabled');if(M)setTimeout(peek,RM?250:620);if(S.want)begin()}
+ if(S.peek&&!S.shown){r=Math.min(1,r+dt/(RM?.4:1.1));if(r>=1){S.clear=true;c.remove();g?.getExtension('WEBGL_lose_context')?.loseContext();clear();return}}
  if(S.shown){r=Math.min(1,r+dt/(RM?.4:1.5));if(!S.roll&&(r>.1||!g)){S.roll=true;if(v.src)v.play().catch(()=>{})}if(r>=1){S.gone=true;L.remove();g?.getExtension('WEBGL_lose_context')?.loseContext();return}}
  if(!ok)return;const w=c.clientWidth,h=c.clientHeight,D=Math.min(devicePixelRatio||1,tall?2.7:1.25);if(c.width!==Math.round(w*D)||c.height!==Math.round(h*D)){c.width=Math.round(w*D);c.height=Math.round(h*D);g.viewport(0,0,c.width,c.height)}
  const va=tall?9/16:16/9,ca=w/h;let kx=1,ky=1,oy=0;if(ca>va){ky=va/ca;oy=.5*(1-ky)*.55}else kx=ca/va;const bd=name==='house'?[.5296,.4031]:[.5259,.4023],q=tall?[(bd[0]-.5)/kx+.5,(bd[1]-.5-oy)/ky+.5]:[.63,.43];
@@ -143,7 +148,7 @@ const slim=()=>{const g=document.querySelector('#dream .go'),w=b.getBoundingClie
  if(M)b.animate([{backgroundColor:getComputedStyle(b).backgroundColor},{backgroundColor:'#fff'}],{duration:d,fill});b.animate([{clipPath:'inset(0px 0px 0px 0px round 27px)'},{clipPath:`inset(0px ${w.right-r.right}px 0px ${r.left-w.left}px round 27px)`}],{duration:d,easing:'cubic-bezier(.5,0,.15,1)',fill});was.animate([{opacity:1},{opacity:0}],{duration:d*.3,easing:'ease-in',fill});now.animate([{opacity:0},{opacity:0,offset:.45},{opacity:1}],{duration:d,fill});
  // a tap on it before the film is there is kept and goes as soon as the page is free; the second half of a double tap is not one
  b.addEventListener('click',e=>{e.stopPropagation();if(on||performance.now()-t0<500)return;on=true;const go=()=>!S.begun||R.classList.contains('wait')?setTimeout(go,50):g.click();go()})};
-function begin(now){if(S.begun||S.tapped&&!now)return;if(!S.can&&!now){S.want=true;L.classList.add('want');return}S.tapped=true;R.classList.add('leaving');forge?.done();if(M&&!now){const t=performance.now();slim();seen.then(()=>{open(false);setTimeout(()=>{S.gone=true;L.remove()},Math.max(0,560-performance.now()+t))});return}open(now);if(now&&S.clear)setTimeout(()=>{S.gone=true;L.remove()})}
+function begin(now){if(S.begun||S.tapped&&!now)return;if(!S.can&&!now){S.want=true;L.classList.add('want');return}S.tapped=true;if(M&&!now)forge?.lit();else{R.classList.add('leaving');forge?.done()}if(M&&!now){seen.then(()=>{R.classList.add('leaving');forge?.done();slim();open(false);setTimeout(()=>{S.gone=true;L.remove()},560)});return}open(now);if(now&&S.clear)setTimeout(()=>{S.gone=true;L.remove()})}
 function open(now){if(S.begun)return;S.begun=true;if(v.src)wake();sub.forEach(f=>f());
  const s0=performance.now(),go=()=>{const s=performance.now()-s0;if((S.live&&(Math.abs(am)<.03||RM||!tall))||s>900||now){S.shown=true;R.classList.remove('wait');if(S.clear&&!S.roll){S.roll=true;v.play().catch(()=>{})}dispatchEvent(new Event('resize'))}else requestAnimationFrame(go)};go()}
 S.begin=begin;L.addEventListener('click',()=>begin());addEventListener('wheel',()=>S.can&&begin(),{passive:true});let ty=null;L.addEventListener('touchstart',e=>ty=e.touches[0].clientY,{passive:true});L.addEventListener('touchmove',e=>{if(ty!=null&&Math.abs(e.touches[0].clientY-ty)>28)begin()},{passive:true});
