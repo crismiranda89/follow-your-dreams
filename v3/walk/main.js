@@ -6,6 +6,7 @@ import { Grab } from './grab.js';
 import { loadDoors } from './doors.js';
 import { makeReal } from './realism.js';
 import { t } from './words.js';
+import { makeMap } from './map.js';
 const $ = id => document.getElementById(id), P = Math.PI, YARD = document.body.dataset.yard, KEEP = 'casa-3d-at', EYE = 1.62, WALK = 2.1, RUN = 5, track = n => window.TRACK?.('3d-' + n), HAND = matchMedia('(pointer: coarse)').matches, MEM = navigator.deviceMemory || (HAND ? 6 : 8);
 // yaw: 0 looks to the back of the house, P/2 to the pool, P to the front, -P/2 to the gate
 const PLACES = [{ n: 'Living room', x: 3.72, z: -4.05, yaw: 2.45, pitch: -.1 }, { n: 'Kitchen', x: 5.7, z: -4.2, yaw: -P / 2 - .3 }, { n: 'Suite', x: 17.3, z: -1.3, yaw: P / 2 - .9, pitch: -.1 }, { n: 'Office', x: 17.2, z: -5.5, yaw: .5, pitch: -.1 }, { n: 'Bedroom 1', x: 10.6, z: -1.1, yaw: 0, pitch: -.1 }, { n: 'Bedroom 2', x: 13.7, z: -1.1, yaw: 0, pitch: -.1 }, { n: 'Bathroom', x: 11.72, z: -6.62, yaw: 1.12, pitch: -.14 }, { n: 'Second bathroom', x: 14.72, z: -6.62, yaw: 1.12, pitch: -.14 },
@@ -13,6 +14,7 @@ const PLACES = [{ n: 'Living room', x: 3.72, z: -4.05, yaw: 2.45, pitch: -.1 }, 
 const area = (x, z, was) => { const m = was === 'in' ? .3 : 0; return x > -m && x < 18.3 + m && z < m && z > -8.2 - m && !(x < 5.2 - m && z < -5 - m) ? 'in' : x < (was === 'pool' ? -7 : -8) ? 'pool' : 'front'; };
 const F = { x: 0, z: 0, y: 0, yaw: 0, pitch: 0, vy: 0, vp: 0, stick: [0, 0], ratio: Math.min(devicePixelRatio || 1, HAND ? MEM >= 8 ? 2 : 1.5 : 2), slow: 0, light: 0, ms: 16, place: 0, area: 'in', fade: 0, to: 1, idle: 0 };
 const bar = v => { $('bar').style.transform = `scaleX(${v})`; }, fail = (s, e) => { console.warn(e); document.body.classList.add('bad'); $('msg').textContent = t(s); };
+const map = makeMap(YARD);
 let home, walk, grab, doors, real, renderer, cam, scene, size = '', last = 0, drawn = 0, walked = false, looked = false, next = null, said = 0;
 
 // ---------- words and buttons
@@ -47,7 +49,7 @@ function step(dt, now) {
   if (m > .05) { const v = (k('ShiftLeft', 'ShiftRight') ? RUN : HAND ? 2.6 : WALK) * Math.min(1, m) / m * dt, c = Math.cos(F.yaw), s = Math.sin(F.yaw); [F.x, F.z] = walk.step(F.x, F.z, (a * c + b * s) * v, (-a * s + b * c) * v); F.idle = 0; if (!walked) { walked = true; track('walk'); touched(); } }
   if (!look && Math.abs(F.vy) + Math.abs(F.vp) > 1e-4) { F.yaw += F.vy; F.pitch = Math.max(-1.4, Math.min(1.4, F.pitch + F.vp)); F.vy *= .9; F.vp *= .88; F.idle = 0; }
   const y = walk.floor(F.x, F.z); if (y !== null) F.y += (y - F.y) * Math.min(1, dt * 12); if (F.fade !== F.to) { F.fade = F.to > F.fade ? Math.min(F.to, F.fade + dt / .32) : Math.max(F.to, F.fade - dt / .14); F.idle = 0; if (!F.fade && next) { next(); next = null; F.to = 1; } }
-  fit(); close(); cam.position.set(F.x, F.y + EYE, F.z); cam.rotation.set(F.pitch, F.yaw, 0, 'YXZ'); cam.updateMatrixWorld(); doors?.tick(dt, cam.position); F.area = area(F.x, F.z, F.area); here();
+  fit(); close(); cam.position.set(F.x, F.y + EYE, F.z); cam.rotation.set(F.pitch, F.yaw, 0, 'YXZ'); cam.updateMatrixWorld(); doors?.tick(dt, cam.position); F.area = area(F.x, F.z, F.area); here(); map(F.x, F.z, F.yaw, F.area !== 'in');
   home.garden.scale1 = F.light > 1 ? .3 : F.light ? .5 : 1; home.near(F.light > 1 ? null : F.area, F.x, F.z, F.y + EYE); home.fine.on = !F.light; home.tick(dt); home.U.uFade.value = F.fade; home.U.uTime.value = now / 1000 % 1000;
   if (grab) { if (F.area !== 'in' && grab.on) grab.close(); grab.show(cam.position); grab.shine(dt); } const out = F.area !== 'in'; if (out !== document.body.classList.contains('out')) document.body.classList.toggle('out', out); const kit = !out && F.x > 5.3 && F.x < 9.1 && F.z > -4.9; if (kit !== document.body.classList.contains('kit')) document.body.classList.toggle('kit', kit);
   if (looked && !said && home.living.now) { said = 1; $('tip').classList.add('on'); setTimeout(() => $('tip').classList.remove('on'), 5200); }
@@ -101,3 +103,6 @@ try {
   if (MEM >= 8) real = makeReal({ renderer, home, size: HAND ? 384 : 512 }); controls(); here(true); bar(1); drawn = last = performance.now(); step(.001, last); render(); document.body.classList.remove('busy'); $('load').classList.add('gone'); setTimeout(() => { $('load').hidden = true; }, 600); renderer.setAnimationLoop(tick); window.READY = YARD; track('open-' + YARD);
 } catch (e) { fail('It did not load. Check the connection and try again.', e); }
 window.WALK3D = { scene, F, PLACES, jump, get home() { return home; }, get grab() { return grab; }, get walk() { return walk; }, renderer, keys };
+// what the owner's note button (notes.js) needs to know; it shows only where he is signed in
+window.NOTE = { page: '3d', now: () => ({ place: PLACES[F.place].n, spot: { x: +F.x.toFixed(2), z: +F.z.toFixed(2), yaw: +F.yaw.toFixed(2), pitch: +F.pitch.toFixed(2), yard: YARD, stone: document.querySelector('#stone [aria-pressed=true]')?.dataset.v, kitchen: document.querySelector('#front [aria-pressed=true]')?.dataset.v, look: F.look, ms: Math.round(F.ms), ratio: +F.ratio.toFixed(2), light: F.light } }), shot: () => { render(); return renderer.domElement; }, go: s => { if (s.yard !== YARD) return swap(s.yard); if (walk.floor(s.x, s.z) !== null) { stand(s.x, s.z, s.yaw, s.pitch); here(true); F.idle = 0; } } };
+import('./notes.js');

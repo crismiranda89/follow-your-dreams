@@ -70,7 +70,7 @@ export async function loadGarden({ get, tex, U, SKYF, OUT }) {
   const grass = add(gg, mat(GRV, GRF, GRB, { grid: { value: grid }, uG: { value: new THREE.Vector4(J.x0, J.z0, nx * J.s, nz * J.s) } }), 'grass');
   let lx = 1e9, lz = 1e9, la = '';
   G.uGrid = { grid: { value: grid }, uG: grass.material.uniforms.uG }; G.all = all; G.scale1 = 1;
-  G.look = (x, z, area) => { grass.visible = area !== 'in' && G.scale1 > .3; gg.instanceCount = Math.round(n * G.scale1); for (const k of kinds) k.o.visible = true; if (Math.hypot(x - lx, z - lz) < .8 && la === area) return; lx = x; lz = z; la = area; const R = area === 'in' ? 0 : 5.5 * G.scale1, near = area === 'in' ? 24 : 48;
+  G.look = (x, z, area) => { grass.visible = area !== 'in' && G.scale1 > .3; gg.instanceCount = Math.round(n * G.scale1); for (const o of all) if (o !== grass) o.visible = true; if (Math.hypot(x - lx, z - lz) < .8 && la === area) return; lx = x; lz = z; la = area; const R = area === 'in' ? 0 : 5.5 * G.scale1, near = area === 'in' ? 24 : 48;
     for (const k of kinds) for (const m of k.o.children) { const b = m.userData.box, d = Math.hypot(Math.max(b.min.x - x, 0, x - b.max.x), Math.max(b.min.z - z, 0, z - b.max.z)); m.visible = d < near && (d < R * .8) === (k.q.lod === 0); } };
   G.look(5, -2, 'in'); return G;
 }

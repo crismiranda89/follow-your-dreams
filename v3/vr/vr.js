@@ -143,12 +143,15 @@ const look = { yaw: 0, pitch: 0, fov: 1, vy: 0, vp: 0 }, fingers = new Map(); le
 const half = () => { const a = canvas.width / canvas.height; return (a < 1 ? Math.tan(25.5 * Math.PI / 180) / a : Math.tan(33 * Math.PI / 180)) * look.fov; };      // half the height of the view: a phone held upright sees 51 degrees across, a computer 66 degrees from top to bottom
 const clampP = p => Math.max(-1.45, Math.min(1.45, p));
 function view() { const cp = Math.cos(look.pitch), sp = Math.sin(look.pitch), f = rotY(look.yaw, [0, sp, -cp]); return { f, r: rotY(look.yaw, [1, 0, 0]), u: rotY(look.yaw, [0, cp, sp]), eye: [f[0] * NECK, lift + f[1] * NECK * .5, f[2] * NECK] }; }      // your eyes sit in front of your neck: turning moves them, and near things slide past far ones
+function paint() {
+  dirty = false; const t = half(), a = canvas.height / canvas.width, v = view();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); draw([a / t, 0, 0, 0, 0, 1 / t, 0, 0, 0, 0, -1, -1, 0, 0, -.1, 0], v.f, v.r, v.u, v.eye);
+}
 function page(now) {
   if (session) return; requestAnimationFrame(page); const w = Math.round(canvas.clientWidth * Math.min(devicePixelRatio, 3)), h = Math.round(canvas.clientHeight * Math.min(devicePixelRatio, 3)); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; dirty = true; }
   if (sway !== null && cur >= 0) { const s = (now - sway) / 1000; look.yaw = SPOTS[cur].yaw + .2 * Math.sin(s * .42) * Math.min(1, s / 2); dirty = true; }      // until somebody touches it, the view turns slowly from side to side
   if (!fingers.size && (Math.abs(look.vy) > 1e-4 || Math.abs(look.vp) > 1e-4)) { look.yaw += look.vy; look.pitch = clampP(look.pitch + look.vp); look.vy *= .94; look.vp *= .92; dirty = true; }
-  if (!dirty) return; dirty = false; const t = half(), a = canvas.height / canvas.width, v = view();
-  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); draw([a / t, 0, 0, 0, 0, 1 / t, 0, 0, 0, 0, -1, -1, 0, 0, -.1, 0], v.f, v.r, v.u, v.eye);
+  if (dirty) paint();
 }
 const ray = e => { const b = canvas.getBoundingClientRect(), t = half(), v = view(), x = ((e.clientX - b.left) / b.width * 2 - 1) * t * b.width / b.height, y = (1 - (e.clientY - b.top) / b.height * 2) * t; return [v.eye, norm(v.f.map((q, i) => q + v.r[i] * x + v.u[i] * y))]; };
 canvas.onpointerdown = e => { canvas.setPointerCapture(e.pointerId); fingers.set(e.pointerId, [e.clientX, e.clientY]); if (fingers.size === 1) moved = 0; else { const [p, q] = [...fingers.values()]; span = Math.hypot(p[0] - q[0], p[1] - q[1]); moved = 99; } look.vy = look.vp = 0; sway = null; };
@@ -193,6 +196,9 @@ $('vr').onclick = async () => {
 
 // ---------- start
 $('lang').onclick = () => { pt = !pt; show(); try { localStorage.casaLang = pt ? 'pt' : 'en'; } catch {} }; $('again').onclick = () => go(retry < 0 ? 0 : retry); document.addEventListener('visibilitychange', () => { dirty = true; }); canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); location.reload(); });
+// what the owner's note button (../walk/notes.js) needs to know; it shows only where he is signed in
+window.NOTE = { page: 'vr', now: () => ({ place: SPOTS[cur]?.label.en || '', spot: { name: SPOTS[cur]?.name, yaw: +look.yaw.toFixed(2), pitch: +look.pitch.toFixed(2), fov: +look.fov.toFixed(2) } }), shot: () => { paint(); return canvas; }, go: async o => { const i = SPOTS.findIndex(s => s.name === o.name); if (i < 0) return; await go(i); sway = null; look.yaw = o.yaw; look.pitch = o.pitch; look.fov = o.fov || 1; dirty = true; } };
+import('../walk/notes.js');
 show(); requestAnimationFrame(page);
 try { SPOTS = await (await get('index.json', { cache: 'no-cache' })).json(); const w = decodeURIComponent(location.hash.slice(1)), i = SPOTS.findIndex(s => s.place === w); await go(Math.max(0, i)); } catch (e) { console.warn(e); document.body.classList.add('bad'); $('msg').textContent = t('off'); $('again').onclick = () => location.reload(); }
 if (navigator.xr && await navigator.xr.isSessionSupported('immersive-vr').catch(() => false) && /Quest|Oculus|Pico|VR\b|Vision/i.test(navigator.userAgent) | !/Android|iPhone/i.test(navigator.userAgent)) $('vr').hidden = false;
