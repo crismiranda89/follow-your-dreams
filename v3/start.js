@@ -93,28 +93,48 @@ return{busy:()=>busy,share:()=>T.reduce((a,o)=>a+o.got/o.n,0)/T.length,ready:()=
  stow(){busy=true;return new Promise(done=>{const u=document.getElementById('burger'),r=G.getBoundingClientRect(),q=u.getBoundingClientRect(),k=22/r.width,x=q.left+q.width/2-r.left-r.width*k/2,y=q.top+q.height/2-r.top-r.height*k/2,d=640;G.classList.add('fly');R.classList.add('docked');
   u.animate([{opacity:0},{opacity:0,offset:.3},{opacity:1}],{duration:d*.75,fill:'backwards'});
   G.animate([{transform:'none',opacity:1},{opacity:1,offset:.82},{transform:`translate(${x}px,${y}px) scale(${k})`,opacity:0}],{duration:d,easing:'cubic-bezier(.6,0,.3,1)',fill:'both'}).onfinish=()=>{G.remove();u.animate([{transform:'none'},{transform:'scale(1.16)',offset:.4},{transform:'none'}],{duration:320,easing:'ease-in-out'});done()}})}}})();
+/* the start button: while the page loads a faint white glow passes over the start button, from left to right, and the word lights up under it. No new one starts once everything is here. When the screens are in the
+   menu button orange fills it fast, from left to right, 0.1 s later (owner, 2 Jan 2027: "fainted white going on top of start, and only when the top menu collapses we do the animation on orange")
+   The real button and its real word stand in their final place from the first frame; the layers lie inside the button, behind the word */
+const forge=(()=>{if(!M)return null;
+const x01=x=>Math.min(1,Math.max(0,x)),soft=x=>x*x*(3-2*x),lab=document.createElement('span'),el=c=>{const e=document.createElement('div');e.className='in '+c;e.setAttribute('aria-hidden','true');b.append(e);return e};
+lab.textContent=R.classList.contains('ptw')?'Começar':b.textContent;lab.dataset.t=b.dataset.t;b.removeAttribute('data-t');const en=document.createElement('i');en.hidden=true;en.dataset.t=lab.dataset.t;en.textContent=b.textContent;b.replaceChildren(lab,en); // en: app.js learns the English word from it
+el('glow');const fill=el('fill'),HALF=90,PASS=1250,REST=250;let s=-1,next=0,w=0,x0=0,full=false,going=false,formed; // a pass that began just before the end is over before the orange (620 + 640 + 100 ms)
+return{formed:new Promise(r=>formed=r),lit(){b.classList.add('lit')},
+ step(ms){if(full||going||RM)return;if(s<0){next||=ms+200;if(S.can||ms<next)return;s=ms;w=b.offsetWidth;x0=lab.offsetLeft}
+  const a=(ms-s)/PASS;if(a>=1){s=-1;next=ms+REST;b.classList.remove('sheen');return}const x=-HALF+(w+2*HALF)*(a*.5+soft(a)*.5);b.style.setProperty('--x',x.toFixed(1)+'px');b.style.setProperty('--y',(x-x0).toFixed(1)+'px');b.classList.add('sheen')},
+ // orange: the white word ends exactly where the orange begins, and the same word in dark lies on the orange
+ orange(){if(full||going)return;going=true;if(RM)return this.done();b.classList.remove('sheen');const B=b.getBoundingClientRect(),l=lab.getBoundingClientRect(),dark=document.createElement('span');dark.textContent=lab.textContent;dark.style.top=l.top-B.top+'px';fill.append(dark);fill.animate([{backgroundColor:'#ffc27d'},{backgroundColor:'#ff8a1a'}],{duration:620,easing:'ease-out'});
+  const s=performance.now(),go=()=>{if(full)return;const x=soft(x01((performance.now()-s)/340));fill.style.clipPath=`inset(0px ${(100-x*100).toFixed(2)}% 0px 0px)`;lab.style.clipPath=`inset(-9px -9px -9px ${(x*B.width-l.left+B.left).toFixed(2)}px)`;if(x<1)requestAnimationFrame(go);else requestAnimationFrame(()=>this.done())};go()},
+ done(){if(full)return;full=true;const c=getComputedStyle(fill).backgroundColor;lab.style.clipPath='';b.classList.remove('sheen','lit');b.classList.add('full');R.classList.add('formed');if(!RM&&!S.tapped)b.animate([{backgroundColor:c},{backgroundColor:'#ff8a1a'}],{duration:280});[...b.children].forEach(e=>e!==lab&&e.remove());formed()}}})();
+/* everything is here: the screens collapse by themselves and the fog opens on the first picture; the film waits for a tap */
+let clear,stowed;const seen=Promise.all([new Promise(r=>clear=r),new Promise(r=>stowed=r),forge?.formed]).then(()=>{R.classList.add('seen')});
+const peek=()=>{if(!M||S.begun||S.peek||M.busy())return;S.rest=true;R.classList.add('rest');let away=RM;const gone=()=>{away=true;stowed();setTimeout(()=>forge.orange(),100)};if(RM)gone();else M.stow().then(gone);const t=performance.now(),go=()=>{if(S.begun)return;if(away&&(S.live&&(Math.abs(am)<.03||RM)||performance.now()-t>1600)){S.peek=true;R.classList.add('peek')}else requestAnimationFrame(go)};go()};
+/* the menu works before the film: another screen goes straight there, "start" starts */
+if(M)document.getElementById('menu').addEventListener('click',e=>{const k=e.target.closest('[data-go]')?.dataset.go;if(!k||S.begun)return;e.stopPropagation();S.menu(false);if(k==='m_home')return begin();begin(true);S.to(k)},true);
 let last=0,t=0,r=0,am=0,ph=0;const ease=x=>x*x*(3-2*x);
-function draw(ms){if(S.gone)return;requestAnimationFrame(draw);const dt=Math.min(.05,(ms-last)/1000||.016);last=ms;if(!RM)t+=dt;
- const to=S.q>=1&&S.app&&(!M||M.ready())?1:(M?S.q*.65+M.share()*.35:S.q)*.96;if(had)S.p=Math.min(to,S.p+dt/1.9);if(!S.begun)M?.step(ms/1000,dt);line.style.transform=`scaleX(${S.p})`;
- if(!S.can&&(S.p>=1||ms-beat>15000)){S.can=true;L.classList.add('can');b.removeAttribute('aria-disabled');if(S.want)begin()}
+function draw(ms){if(S.gone||S.clear)return;requestAnimationFrame(draw);const dt=Math.min(.05,(ms-last)/1000||.016);last=ms;if(!RM)t+=dt;
+ const to=S.q>=1&&S.app&&(!M||M.ready())?1:(M?S.q*.65+M.share()*.35:S.q)*.96;if(had)S.p=Math.min(to,S.p+dt/1.9);if(!S.begun)M?.step(ms/1000,dt);forge?.step(ms);line.style.transform=`scaleX(${S.p})`;
+ if(!S.can&&(S.p>=1||ms-beat>15000)){S.can=true;L.classList.add('can');b.removeAttribute('aria-disabled');if(M)setTimeout(peek,RM?250:620);if(S.want)begin()}
+ if(S.peek&&!S.shown){r=Math.min(1,r+dt/(RM?.4:1.1));if(r>=1){S.clear=true;c.remove();g?.getExtension('WEBGL_lose_context')?.loseContext();clear();return}}
  if(S.shown){r=Math.min(1,r+dt/(RM?.4:1.5));if(!S.roll&&(r>.1||!g)){S.roll=true;if(v.src)v.play().catch(()=>{})}if(r>=1){S.gone=true;L.remove();g?.getExtension('WEBGL_lose_context')?.loseContext();return}}
  if(!ok)return;const w=c.clientWidth,h=c.clientHeight,D=Math.min(devicePixelRatio||1,tall?2.7:1.25);if(c.width!==Math.round(w*D)||c.height!==Math.round(h*D)){c.width=Math.round(w*D);c.height=Math.round(h*D);g.viewport(0,0,c.width,c.height)}
  const va=tall?9/16:16/9,ca=w/h;let kx=1,ky=1,oy=0;if(ca>va){ky=va/ca;oy=.5*(1-ky)*.55}else kx=ca/va;const bd=name==='house'?[.5296,.4031]:[.5259,.4023],q=tall?[(bd[0]-.5)/kx+.5,(bd[1]-.5-oy)/ky+.5]:[.63,.43];
  // wings at rest = the angle in the film, so the tap can hand over without a jump
- am+=((S.begun||S.tapped||RM?0:1)-am)*(1-Math.exp(-dt*(S.begun||S.tapped?14:1.6)));ph+=dt*(3.1+1.1*Math.sin(t*.7));const fl=am*(.16+.62*Math.sin(ph)-.10*Math.cos(2*ph));
+ am+=((S.begun||S.tapped||S.rest||RM?0:1)-am)*(1-Math.exp(-dt*(S.begun||S.tapped||S.rest?14:1.6)));ph+=dt*(3.1+1.1*Math.sin(t*.7));const fl=am*(.16+.62*Math.sin(ph)-.10*Math.cos(2*ph));
  g.uniform1i(U.f,T.f);g.uniform1i(U.b,T.b);g.uniform1i(U.m,T.m??T.b);g.uniform2f(U.k,kx,ky);g.uniform2f(U.o,0,oy);g.uniform2f(U.ce,q[0],q[1]);g.uniform2f(U.bd,bd[0],bd[1]);g.uniform4f(U.bx,.37037,.328125,.324074,.161458);
- for(const[k,x]of[['g',S.p],['r',S.shown?Math.max(.0001,ease(r)):0],['fl',fl],['hm',T.m!=null?1:0],['as',ca],['va',va]])g.uniform1f(U[k],x);
+ for(const[k,x]of[['g',S.p],['r',S.shown||S.peek?Math.max(.0001,ease(r)):0],['fl',fl],['hm',T.m!=null?1:0],['as',ca],['va',va]])g.uniform1f(U[k],x);
  g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);g.drawArrays(g.TRIANGLE_STRIP,0,4)}
 requestAnimationFrame(draw);
 /* tap anywhere, the button, a key, or a first swipe */
 const slim=()=>{const g=document.querySelector('#dream .go'),w=b.getBoundingClientRect(),r=g.getBoundingClientRect(),c=getComputedStyle(g),d=RM?1:520,was=document.createElement('span'),now=document.createElement('span'),fill='both',t0=performance.now();let on=false;
  was.textContent=b.textContent;now.textContent=g.textContent;now.dataset.t='where';now.style.cssText=`width:${r.width}px;font-size:${c.fontSize};font-weight:${c.fontWeight};letter-spacing:${c.letterSpacing}`;b.removeAttribute('data-t');b.dataset.via='';b.replaceChildren(was,now);R.classList.add('stick');
- b.animate([{clipPath:'inset(0px 0px 0px 0px round 27px)'},{clipPath:`inset(0px ${w.right-r.right}px 0px ${r.left-w.left}px round 27px)`}],{duration:d,easing:'cubic-bezier(.5,0,.15,1)',fill});was.animate([{transform:'none',opacity:1},{transform:`translateX(${(r.left+r.width/2-w.left-w.width/2)*.6}px)`,opacity:0}],{duration:d*.5,easing:'ease-in',fill});now.animate([{opacity:0},{opacity:0,offset:.45},{opacity:1}],{duration:d,fill});
+ if(M)b.animate([{backgroundColor:getComputedStyle(b).backgroundColor},{backgroundColor:'#fff'}],{duration:d,fill});b.animate([{clipPath:'inset(0px 0px 0px 0px round 27px)'},{clipPath:`inset(0px ${w.right-r.right}px 0px ${r.left-w.left}px round 27px)`}],{duration:d,easing:'cubic-bezier(.5,0,.15,1)',fill});was.animate([{opacity:1},{opacity:0}],{duration:d*.3,easing:'ease-in',fill});now.animate([{opacity:0},{opacity:0,offset:.45},{opacity:1}],{duration:d,fill});
  // a tap on it before the film is there is kept and goes as soon as the page is free; the second half of a double tap is not one
  b.addEventListener('click',e=>{e.stopPropagation();if(on||performance.now()-t0<500)return;on=true;const go=()=>!S.begun||R.classList.contains('wait')?setTimeout(go,50):g.click();go()})};
-function begin(now){if(S.begun||S.tapped&&!now)return;if(!S.can&&!now){S.want=true;L.classList.add('want');return}S.tapped=true;R.classList.add('leaving');if(M&&!now)slim();if(M&&!now&&!RM){M.stow().then(()=>open(false));return}open(now)}
+function begin(now){if(S.begun||S.tapped&&!now)return;if(!S.can&&!now){S.want=true;L.classList.add('want');return}S.tapped=true;if(M&&!now)forge?.lit();else{R.classList.add('leaving');forge?.done()}if(M&&!now){seen.then(()=>{R.classList.add('leaving');forge?.done();slim();open(false);setTimeout(()=>{S.gone=true;L.remove()},620)});return}open(now);if(now&&S.clear)setTimeout(()=>{S.gone=true;L.remove()})}
 function open(now){if(S.begun)return;S.begun=true;if(v.src)wake();sub.forEach(f=>f());
- const s0=performance.now(),go=()=>{const s=performance.now()-s0;if((S.live&&(Math.abs(am)<.03||RM||!tall))||s>900||now){S.shown=true;R.classList.remove('wait');dispatchEvent(new Event('resize'))}else requestAnimationFrame(go)};go()}
+ const s0=performance.now(),go=()=>{const s=performance.now()-s0;if((S.live&&(Math.abs(am)<.03||RM||!tall))||s>900||now){S.shown=true;R.classList.remove('wait');if(S.clear&&!S.roll){S.roll=true;v.play().catch(()=>{})}dispatchEvent(new Event('resize'))}else requestAnimationFrame(go)};go()}
 S.begin=begin;L.addEventListener('click',()=>begin());addEventListener('wheel',()=>S.can&&begin(),{passive:true});let ty=null;L.addEventListener('touchstart',e=>ty=e.touches[0].clientY,{passive:true});L.addEventListener('touchmove',e=>{if(ty!=null&&Math.abs(e.touches[0].clientY-ty)>28)begin()},{passive:true});
 addEventListener('keydown',e=>{if(!S.begun&&!(e.key==='Enter'&&document.activeElement?.closest('#mini')&&(!S.can||document.activeElement.matches('a')))&&(e.key==='Enter'||e.key===' '||e.key==='ArrowDown')){e.preventDefault();begin()}});
 })();

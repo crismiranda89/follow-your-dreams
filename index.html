@@ -305,7 +305,16 @@ nav{position:fixed;z-index:40;top:max(12px,env(safe-area-inset-top));right:calc(
 #own{--w:min(100vw - 2*var(--pad) - 22px,300px)}#own .card{aspect-ratio:16/10}#close .words{min-height:100svh}#close .vid{min-height:176px}.st em{font-size:12.5px;padding:5px 9px}
 .lab b,#lG b{font-size:24px}.lab span,#lG span{font-size:13px}#clock{line-height:1.1;bottom:calc(var(--bar) + max(32px,var(--chin) + 28px))}#clock b{font-size:38px}#clock span{font-size:14px}#clock b span{font-size:inherit}}
 </style>
-</head>
+<style>
+/* the start button while the page loads: ONE button, in its final place and size from the first frame. Only its inside changes: nothing is swapped, scaled or moved (owner, 2 Jan 2027: no shifting) */
+.pages #load #begin{opacity:1;visibility:visible;transform:none;transition:none;background:#ffffff1f;box-shadow:inset 0 0 0 1px #ffffff47;color:#fff;isolation:isolate}.pages #load #begin.full{box-shadow:none;background:var(--monarch);color:var(--ink)}
+.pages #load .txt{z-index:3}
+#begin .in{position:absolute;inset:0;z-index:-1;border-radius:99px;pointer-events:none}
+#load #begin:not(.full)>span{opacity:.45}#load #begin.sheen>span{opacity:1;mask:linear-gradient(90deg,#00000073 calc(var(--y) - 60px),#000 var(--y),#00000073 calc(var(--y) + 60px)) no-clip}#load #begin.lit>span{opacity:1;mask:none}
+#begin .glow{opacity:0;background:linear-gradient(90deg,#fff0 calc(var(--x) - 90px),#ffffff1c calc(var(--x) - 48px),#ffffff57 var(--x),#ffffff1c calc(var(--x) + 48px),#fff0 calc(var(--x) + 90px))}#begin.sheen .glow{opacity:1}
+#begin .fill{background:var(--monarch);clip-path:inset(0 100% 0 0)}#begin .fill span{position:absolute;left:0;right:0;text-align:center;color:var(--ink)}
+.pages.rest #load>canvas{opacity:1}.pages.rest #load:before{opacity:0}.peek #load{background:none}.peek #mini:not(.fly){opacity:0;transition:opacity .25s}.peek nav{z-index:61}
+</style></head>
 <body>
 <div id="load"><canvas aria-hidden="true"></canvas><div class="line"><i></i></div><p role="status" data-t="load">Loading your experience</p><div class="txt"><p data-t="from">A 3+1 bedroom house near Guimarães, from&nbsp;€450,000</p><button class="go" id="begin" aria-disabled="true" data-t="go_start">Start</button><small data-t="cgi">* Computer-generated images</small></div></div>
 <canvas id="fly" aria-hidden="true"></canvas>
