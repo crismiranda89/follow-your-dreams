@@ -14,7 +14,7 @@ const t0=performance.now();let want=null,left=false;
 // small pictures of the screens: a screen is ready only when its picture is here
 const pic={};for(const k of K){const i=new Image;i.decoding='async';i.fetchPriority='high';i.src=`v3/try/${LA}/${k}.webp`;i.decode?.().then(()=>pic[k]=i,()=>pic[k]=i)}
 const name=k=>$(`#menu [data-go="${k}"]`).textContent;
-const css=document.createElement('style');document.head.append(css);
+const css=document.createElement('style');document.head.append(css);{const c=document.createElement('style');c.textContent='.leaving #load>:not(canvas){opacity:0!important;transition:opacity .12s!important}';document.head.append(c)}
 
 /* ---------- opening a screen ---------- */
 const jump=k=>{if(left)return;left=true;const fast=V==='2';if(k==='m_home'){R.classList.remove('menu');ST.begin();return}
@@ -28,7 +28,7 @@ const label=k=>{const s=document.createElement('span');s.dataset.t=k;s.textConte
 /* ---------- 1. the menu builds itself ---------- */
 function one(){css.textContent=`
 .try1 #load>canvas{transition:transform .35s}.try1.wait.menu:not(.leaving) #load>canvas{transform:translateX(-17vw);-webkit-mask-image:linear-gradient(90deg,#000 64%,#0000 80%);mask-image:linear-gradient(90deg,#000 64%,#0000 80%)}
-.try1 #load>p{opacity:0!important}.leaving #load>:not(canvas){opacity:0!important;transition:opacity .12s!important}
+.try1 #load>p{opacity:0!important}
 .try1.wait nav{z-index:61}.try1.wait #menu .sheet{width:154px;transition:width .3s,transform .42s cubic-bezier(.2,1.25,.35,1),opacity .14s}
 .try1.wait #menu .ex{display:none}.try1.wait #menu [data-go]{padding:0 12px;font-size:17px;border-radius:18px}
 #menu [data-go].mk{position:relative;background:linear-gradient(90deg,#fff calc(var(--p)*1%),#fff0 calc(var(--p)*1% + 1px)) 12px 0/var(--w) 100% no-repeat;-webkit-background-clip:text;background-clip:text;color:transparent;cursor:default}
