@@ -39,7 +39,7 @@ uniform sampler2D lmA;
 uniform sampler2D rA,rB; uniform vec3 bA,bB,bE;
 #endif
 #ifdef ITEM
-uniform float uGlow; uniform vec3 uTint;
+uniform float uGlow; uniform vec3 uTint; uniform vec4 uDye;   // dye.js: what is added to the colour, and where: only what is greener (above 0) or redder (below 0) than this
 #endif
 #if defined(NEAR) && STYLE==0
 #define FINE
@@ -60,7 +60,7 @@ void main(){ vec3 c=vC.rgb*vC.rgb;
  c*=t.rgb;
 #endif
 #ifdef ITEM
- c=min(c*uTint,vec3(.9));
+ { float k=c.g/max(c.r,1e-4), w=uDye.a==0.?1.:uDye.a>0.?smoothstep(uDye.a,uDye.a*1.3,k):1.-smoothstep(-uDye.a,-uDye.a*1.3,k); c=min(mix(c,c*uTint+uDye.rgb,w),vec3(.9)); }
 #endif
 #ifdef RUG
  { vec2 g=vP.xz; float a=ns(g*3.)*.6+ns(g*17.)*.4, f=1.-smoothstep(1.5,5.,length(vP-vE)); c*=.80+.26*a+f*.13*(sin(g.y*520.)*.6+sin(g.x*260.+ns(g*40.)*3.)*.4); }
@@ -201,7 +201,7 @@ export async function loadFather(note = () => {}) {
     geo.setAttribute('nor', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(new Int8Array(bin, g.lit, n * 8), 8), 4, 4, true));
     geo.setIndex(new THREE.BufferAttribute(g.wide ? new Uint32Array(bin, g.idx, g.tris * 3) : new Uint16Array(bin, g.idx, g.tris * 3), 1)); geo.computeBoundingSphere();
     const see = g.kind === 'glass' || g.kind === 'water', d = {}; if (g.tex) d.TEX = 1; if (lm) d.LM = 1; if (g.kind === 'masked') d.CUT = 1; if (g.state === 'item') d.ITEM = 1; const N = g.look === 'rug' ? RUG : !see && !g.ink && !g.nor && near[g.tex ? g.src : g.light !== 'lm' || own && g.lmap === 'things' ? '-' : '']; if (N || g.nor) d.NEAR = 1; if (own) { d.ROOM = 1; if (N && /cloth/.test(N.g)) d.CLOTH = 1; if (g.look === 'rug') d.RUG = 1; if (g.look === 'sofa' && d.CLOTH) d.SOFA = 1; }
-    const m = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: g.kind === 'glass' ? GLASS : g.kind === 'water' ? WATER : FS, defines: { ...(see ? {} : d), LEAF: /yoak$/.test(g.src) ? 1 : 0, GROUND: /p65$/.test(g.src) ? 1 : /^p8[45]$/.test(g.src) ? 2 : 0, STYLE: 0 }, uniforms: { ...U, ...(own ? { lmA: { value: own[g.lmap] }, rA: { value: own.env }, rB: { value: own.soft }, bA: { value: own.lo }, bB: { value: own.hi }, bE: { value: own.eye } } : {}), ...(g.tex ? { map: { value: T[g.tex] } } : {}), ...(d.ITEM ? gi : {}), ...(g.nor ? { nMap: { value: T[g.nor] }, gMap: { value: FLAT }, uNr: { value: new THREE.Vector4(1, 1, 1, 0) } } : N ? { nMap: { value: FLAT }, gMap: { value: FLAT }, uNr: { value: new THREE.Vector4(0, N.m, N.gm || 1, N.gs || 0) } } : {}) }, side: THREE.DoubleSide });
+    const m = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: g.kind === 'glass' ? GLASS : g.kind === 'water' ? WATER : FS, defines: { ...(see ? {} : d), LEAF: /yoak$/.test(g.src) ? 1 : 0, GROUND: /p65$/.test(g.src) ? 1 : /^p8[45]$/.test(g.src) ? 2 : 0, STYLE: 0 }, uniforms: { ...U, ...(own ? { lmA: { value: own[g.lmap] }, rA: { value: own.env }, rB: { value: own.soft }, bA: { value: own.lo }, bB: { value: own.hi }, bE: { value: own.eye } } : {}), ...(g.tex ? { map: { value: T[g.tex] } } : {}), ...(d.ITEM ? { uDye: { value: new THREE.Vector4() }, ...gi } : {}), ...(g.nor ? { nMap: { value: T[g.nor] }, gMap: { value: FLAT }, uNr: { value: new THREE.Vector4(1, 1, 1, 0) } } : N ? { nMap: { value: FLAT }, gMap: { value: FLAT }, uNr: { value: new THREE.Vector4(0, N.m, N.gm || 1, N.gs || 0) } } : {}) }, side: THREE.DoubleSide });
     if (see) Object.assign(m, { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor }); else m.blending = THREE.NoBlending; if (d.CUT) soft(m);
     const o = new THREE.Mesh(geo, m); o.renderOrder = g.kind === 'glass' ? 4 : g.kind === 'water' ? 3 : d.CUT ? 2.5 : 1; o.userData = g; o.full = geo.index; o.near = N || null; (d.ITEM ? into : root).add(o); return o;
   };
