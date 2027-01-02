@@ -77,7 +77,7 @@ const load=(u,f)=>{if(/\.(json|svg)/.test(u))return fetch(u).then(r=>r.blob()).t
 Object.keys(N).forEach((k,n)=>{const row=menu.querySelector(`[data-go="${k}"]`),b=document.createElement('button');b.type='button';b.dataset.k=k;b.dataset.via='';b.setAttribute('aria-disabled','true');
  b.innerHTML=`<div class="s"><svg viewBox="0 0 84 134" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${D[k].map(d=>`<path pathLength="1" d="${d}"/>`).join('')}</svg><i></i><b></b></div><span data-t="${row.dataset.t}">${row.textContent}</span>`;
  const o={k,b,row,s:b.firstChild,L:[...b.querySelectorAll('path')],n:N[k].length+1,got:0,p:0,at:n*.12,pic:''};T.push(o);by[k]=o;G.append(b);const one=()=>{o.got++;beat=performance.now()};
- load(`${B}mini/${lang}/${k}.webp?v=1`,i=>{o.pic=i.src;o.s.querySelector('i').style.backgroundImage=`url(${i.src})`;one()});o.more=()=>N[k].forEach(u=>load(u,one));
+ load(`${B}mini/${lang}/${k}.webp?v=2`,i=>{o.pic=i.src;o.s.querySelector('i').style.backgroundImage=`url(${i.src})`;one()});o.more=()=>N[k].forEach(u=>load(u,one));
  b.addEventListener('click',e=>{if(S.can)return;stop(e);window.TRACK?.('early-'+k.replace('m_',''));if(o.ok)return jump(o);want=o;T.forEach(q=>q.b.classList.toggle('want',q===o))})});
 {const m=document.createElement('div');m.className='more';m.innerHTML='<a href="3d.html" data-t="m_3d">3D</a><a href="vr.html" data-t="m_vr">VR</a>';m.querySelectorAll('a').forEach(a=>a.addEventListener('click',stop));G.append(m)}
 L.append(G);
@@ -138,3 +138,5 @@ function open(now){if(S.begun)return;S.begun=true;if(v.src)wake();sub.forEach(f=
 S.begin=begin;L.addEventListener('click',()=>begin());addEventListener('wheel',()=>S.can&&begin(),{passive:true});let ty=null;L.addEventListener('touchstart',e=>ty=e.touches[0].clientY,{passive:true});L.addEventListener('touchmove',e=>{if(ty!=null&&Math.abs(e.touches[0].clientY-ty)>28)begin()},{passive:true});
 addEventListener('keydown',e=>{if(!S.begun&&!(e.key==='Enter'&&document.activeElement?.closest('#mini')&&(!S.can||document.activeElement.matches('a')))&&(e.key==='Enter'||e.key===' '||e.key==='ArrowDown')){e.preventDefault();begin()}});
 })();
+// the film reaches the living room: the wide button splits in two (the movement is in the styles of index.html), once
+{const R=document.documentElement;new MutationObserver((m,o)=>{if(!R.classList.contains('fin'))return;o.disconnect();setTimeout(()=>R.classList.add('parted'),900)}).observe(R,{attributes:true,attributeFilter:['class']})}
