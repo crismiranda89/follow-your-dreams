@@ -118,7 +118,12 @@ function draw(ms){if(S.gone)return;requestAnimationFrame(draw);const dt=Math.min
  g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);g.drawArrays(g.TRIANGLE_STRIP,0,4)}
 requestAnimationFrame(draw);
 /* tap anywhere, the button, a key, or a first swipe */
-function begin(now){if(S.begun||S.tapped&&!now)return;if(!S.can&&!now){S.want=true;L.classList.add('want');return}S.tapped=true;R.classList.add('leaving');if(M&&!now&&!RM){M.stow().then(()=>open(false));return}open(now)}
+const slim=()=>{const g=document.querySelector('#dream .go'),w=b.getBoundingClientRect(),r=g.getBoundingClientRect(),c=getComputedStyle(g),d=RM?1:520,was=document.createElement('span'),now=document.createElement('span'),fill='both',t0=performance.now();let on=false;
+ was.textContent=b.textContent;now.textContent=g.textContent;now.dataset.t='where';now.style.cssText=`width:${r.width}px;font-size:${c.fontSize};font-weight:${c.fontWeight};letter-spacing:${c.letterSpacing}`;b.removeAttribute('data-t');b.dataset.via='';b.replaceChildren(was,now);R.classList.add('stick');
+ b.animate([{clipPath:'inset(0px 0px 0px 0px round 27px)'},{clipPath:`inset(0px ${w.right-r.right}px 0px ${r.left-w.left}px round 27px)`}],{duration:d,easing:'cubic-bezier(.5,0,.15,1)',fill});was.animate([{transform:'none',opacity:1},{transform:`translateX(${(r.left+r.width/2-w.left-w.width/2)*.6}px)`,opacity:0}],{duration:d*.5,easing:'ease-in',fill});now.animate([{opacity:0},{opacity:0,offset:.45},{opacity:1}],{duration:d,fill});
+ // a tap on it before the film is there is kept and goes as soon as the page is free; the second half of a double tap is not one
+ b.addEventListener('click',e=>{e.stopPropagation();if(on||performance.now()-t0<500)return;on=true;const go=()=>!S.begun||R.classList.contains('wait')?setTimeout(go,50):g.click();go()})};
+function begin(now){if(S.begun||S.tapped&&!now)return;if(!S.can&&!now){S.want=true;L.classList.add('want');return}S.tapped=true;R.classList.add('leaving');if(M&&!now)slim();if(M&&!now&&!RM){M.stow().then(()=>open(false));return}open(now)}
 function open(now){if(S.begun)return;S.begun=true;if(v.src)wake();sub.forEach(f=>f());
  const s0=performance.now(),go=()=>{const s=performance.now()-s0;if((S.live&&(Math.abs(am)<.03||RM||!tall))||s>900||now){S.shown=true;R.classList.remove('wait');dispatchEvent(new Event('resize'))}else requestAnimationFrame(go)};go()}
 S.begin=begin;L.addEventListener('click',()=>begin());addEventListener('wheel',()=>S.can&&begin(),{passive:true});let ty=null;L.addEventListener('touchstart',e=>ty=e.touches[0].clientY,{passive:true});L.addEventListener('touchmove',e=>{if(ty!=null&&Math.abs(e.touches[0].clientY-ty)>28)begin()},{passive:true});

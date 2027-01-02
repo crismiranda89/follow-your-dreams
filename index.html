@@ -46,6 +46,10 @@ html:not(.wait) #load{background:none;pointer-events:none}
 #load .go{opacity:0;visibility:hidden;transform:translateY(10px) scale(.94);transition:opacity .25s,transform .5s cubic-bezier(.2,1.5,.35,1),visibility 0s .25s}
 #load.can .go{opacity:1;visibility:visible;transform:none;transition:opacity .25s,transform .5s cubic-bezier(.2,1.5,.35,1),background .25s}
 .leaving #load .go{opacity:0;transition:opacity .2s}
+/* upright phones: start is one wide button; with the tap it becomes the film's own "where it is", in the same place, and stays there through the film (owner, 2 Jan 2027) */
+.pages #load #begin{position:relative;flex:none;width:calc(100vw - 2*var(--pad));text-align:center}.stick #load #begin{opacity:1;visibility:visible;transform:none;transition:none}
+#begin span{display:inline-block}#begin span+span{position:absolute;left:0;top:0;height:100%;display:grid;place-items:center}
+.stick:not(.fin):not(.kit) #dream .go{opacity:1!important;visibility:visible!important;transition:none}
 /* the small pages (start.js) */
 .pages #load>canvas{opacity:0;transition:opacity .45s}.pages.leaving #load>canvas{opacity:1}
 .pages #load:before{content:"";position:absolute;inset:0;background:linear-gradient(#0c191470,#0c19143d 65%,#0c191400 85%);transition:opacity .4s}.pages.leaving #load:before{opacity:0}.pages #load>p{color:#fff}
@@ -66,7 +70,7 @@ html:not(.wait) #load{background:none;pointer-events:none}
 #zoom{position:fixed;z-index:80;border-radius:12px;background:top center/cover no-repeat;transition:left .46s cubic-bezier(.3,0,.1,1),top .46s cubic-bezier(.3,0,.1,1),width .46s cubic-bezier(.3,0,.1,1),height .46s cubic-bezier(.3,0,.1,1),border-radius .46s,opacity .4s}#zoom.big{left:0!important;top:0!important;width:100vw!important;height:100lvh!important;border-radius:0}#zoom.out{opacity:0;pointer-events:none}
 /* the closing: every screen collapses into its name, the names fly to their lines in the menu and slot in (.in), then the menu closes (owner, 2 Jan 2027). Only names move, so the menu is always the real one */
 .stow #menu [data-go]:not(.in),.stow #menu .ex a:not(.in,:last-child){color:transparent}.stow #menu .ex a:not(.in,:last-child){background:none}.stow #menu [data-go].in{animation:slot .34s ease-out}@keyframes slot{0%{background-color:#ffffff4d}}.stow #menu .ex a:last-child{animation:late .3s .4s backwards}@keyframes late{0%{opacity:0}}
-:root.stow.menu #menu .sheet{transition:transform .44s cubic-bezier(.2,.9,.3,1),opacity .26s}
+.stow #menu{pointer-events:none}:root.stow.menu #menu .sheet{transition:transform .44s cubic-bezier(.2,.9,.3,1),opacity .26s}
 
 #load~main .txt{opacity:0!important}
 
