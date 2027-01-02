@@ -93,44 +93,30 @@ return{busy:()=>busy,share:()=>T.reduce((a,o)=>a+o.got/o.n,0)/T.length,ready:()=
  stow(){busy=true;return new Promise(done=>{const u=document.getElementById('burger'),r=G.getBoundingClientRect(),q=u.getBoundingClientRect(),k=22/r.width,x=q.left+q.width/2-r.left-r.width*k/2,y=q.top+q.height/2-r.top-r.height*k/2,d=640;G.classList.add('fly');R.classList.add('docked');
   u.animate([{opacity:0},{opacity:0,offset:.3},{opacity:1}],{duration:d*.75,fill:'backwards'});
   G.animate([{transform:'none',opacity:1},{opacity:1,offset:.82},{transform:`translate(${x}px,${y}px) scale(${k})`,opacity:0}],{duration:d,easing:'cubic-bezier(.6,0,.3,1)',fill:'both'}).onfinish=()=>{G.remove();u.animate([{transform:'none'},{transform:'scale(1.16)',offset:.4},{transform:'none'}],{duration:320,easing:'ease-in-out'});done()}})}}})();
-/* try: how the start button forms. 1 drawn in lines  2 filled by a light  3 sparks that gather in its shape
-   One thing at a time (owner, 2 Jan 2027: "the animation on top should happen fully before the button animation"): the button is a still, faint shape until the screens are in the menu button and the fog is gone
+/* try: the start button fills twice, both times from left to right (owner, 2 Jan 2027: number 2 of three, "the first part works at the same speed as the top animation, the orange part starts only when the animation on top finishes, like .1 s later").
+   1 white light, in step with everything above: 80% while the screens load, the rest while they go into the menu button  2 orange, 0.1 s after they are gone, while the picture clears
    The real button and its real word stand in their final place from the first frame; the layers lie inside the button, behind the word */
-const TV=RM?2:Math.min(3,+(new URLSearchParams(location.search).get('v')||1)||1),forge=(()=>{if(!M)return null;
-const x01=x=>Math.min(1,Math.max(0,x)),soft=x=>x*x*(3-2*x),lab=document.createElement('span'),el=(n,c,h='')=>{const e=document.createElement(n);e.className=c;e.innerHTML=h;e.setAttribute('aria-hidden','true');b.append(e);return e};
+const TOP=1260,LOAD=.8,forge=(()=>{if(!M)return null; // TOP: ms from "all is here" until the screens are in the menu button (620 wait + 640 flight)
+const x01=x=>Math.min(1,Math.max(0,x)),soft=x=>x*x*(3-2*x),lab=document.createElement('span'),el=(c,h='')=>{const e=document.createElement('div');e.className='in '+c;e.innerHTML=h;e.setAttribute('aria-hidden','true');b.append(e);return e};
 lab.textContent=R.classList.contains('ptw')?'Começar':b.textContent;lab.dataset.t=b.dataset.t;b.removeAttribute('data-t');const en=document.createElement('i');en.hidden=true;en.dataset.t=lab.dataset.t;en.textContent=b.textContent;b.replaceChildren(lab,en); // en: app.js learns the English word from it
-const w=b.offsetWidth,h=b.offsetHeight,A=[],P=[];let D=1,k,bang=0,full=false;
-if(TV===1){const q=h/2,e=.8;A.push(...el('div','in',`<svg viewBox="0 0 ${w} ${h}"><path pathLength="1" d="M${w/2} ${h-e}H${q}A${q-e} ${q-e} 0 0 1 ${q} ${e}H${w/2}"/><path pathLength="1" d="M${w/2} ${h-e}H${w-q}A${q-e} ${q-e} 0 0 0 ${w-q} ${e}H${w/2}"/><circle r="2.6"/><circle r="2.6"/></svg>`).querySelectorAll('path,circle'));}
-if(TV===2){A.push(el('div','in light'));A.push(el('div','in hid','<i class="edge"></i>').firstChild);}
-if(TV===3){D=Math.min(2,devicePixelRatio||1);const c=el('canvas','');c.width=(w+16)*D;c.height=(h+16)*D;k=c.getContext('2d');
- // a grain starts close to its place, never outside the button's own strip, so none passes over the words
- const q=h/2,edge=u=>{const s=w-h,o=Math.PI*q,d=u*(2*s+2*o);if(d<s)return[q+d,0];if(d<s+o){const a=(d-s)/q-Math.PI/2;return[w-q+Math.cos(a)*q,q+Math.sin(a)*q]}if(d<2*s+o)return[w-q-(d-s-o),h];const a=(d-2*s-o)/q+Math.PI/2;return[q+Math.cos(a)*q,q+Math.sin(a)*q]};
- for(let i=0;i<620;i++){const u=Math.random(),on=i<430,[x,y]=on?edge(Math.random()):[q*.6+Math.random()*(w-q*1.2),3+Math.random()*(h-6)];P.push({x,y,sx:x01((x+(Math.random()-.5)*90)/w)*w,sy:-6+Math.random()*(h+12),u:u*.41,t:-1,s:on?1.7:1.2,al:on?.95:.55,o:Math.random()<.45,f:Math.random()*6.3})}}
-const fill=el('div','in fill');
-const dust=now=>{k.setTransform(D,0,0,D,8*D,8*D);k.clearRect(-8,-8,w+16,h+16);const out=bang?x01(1-(now-bang)/.4):1;for(const q of P){if(q.t<0)continue;const a=x01((now-q.t)/.7),e=1-Math.pow(1-a,3);k.globalAlpha=Math.min(1,a*3)*q.al*out;k.fillStyle=q.o?'#ff9a38':'#fff';const x=q.sx+(q.x-q.sx)*e+Math.sin(now*2.3+q.f)*.3,y=q.sy+(q.y-q.sy)*e+Math.cos(now*1.9+q.f)*.3;k.fillRect(x-q.s/2,y-q.s/2,q.s,q.s)}return out>0};
-lab.style.opacity=.4;
-const step=(p,now)=>{lab.style.opacity=.4+.6*soft(x01((p-.2)/.7));
-  if(TV===1){const a=soft(p);for(const i of[0,1]){const e=A[i];e.style.strokeDasharray=1;e.style.strokeDashoffset=1-a;e.style.opacity=a>0?1:0;const n=e.getTotalLength()*a,c=e.getPointAtLength(n);A[i+2].setAttribute('cx',c.x);A[i+2].setAttribute('cy',c.y);A[i+2].style.opacity=a>0&&a<1?1:0}}
-  if(TV===2){p=soft(p);A[0].style.clipPath=`inset(0 ${(100-p*100).toFixed(2)}% 0 0)`;A[1].style.transform=`translateX(${(p*w).toFixed(1)}px)`;A[1].style.opacity=p>.005&&p<.995?1:0}
-  if(TV===3){for(const q of P)if(q.t<0&&q.u<p)q.t=now;dust(now)}};
-if(!RM)step(0,0);
-return{lit(){lab.style.opacity=1},
- run(){if(RM)return this.done();const t0=performance.now(),d=TV===3?1200:950,go=()=>{if(full||S.begun||S.tapped)return;const t=performance.now(),p=x01((t-t0)/d);step(p,t/1000);if(p<1)requestAnimationFrame(go);else this.pop()};go()},
- // ready: the colour comes, the shape and the word stay where they are
- pop(){lab.style.opacity='';const o={duration:TV===1?420:TV===2?340:300,easing:'cubic-bezier(.3,0,.2,1)',fill:'both'},hot=[{backgroundColor:'#ffc27d'},{backgroundColor:'#ff8a1a'}];
-  fill.animate(TV===1?[{clipPath:`inset(${h*.3}px ${w*.47}px round 27px)`},{clipPath:`inset(0px ${w*.34}px round 27px)`,offset:.3},{clipPath:'inset(0px 0px round 27px)'}]:TV===2?[{clipPath:'inset(0 0 0 100% round 27px)'},{clipPath:'inset(0 0 0 0% round 27px)'}]:[{clipPath:'inset(0)',opacity:0},{clipPath:'inset(0)',opacity:1}],o).onfinish=()=>this.done();fill.animate(hot,{duration:620,easing:'ease-out'});
-  lab.animate([{color:'#fff'},{color:'#0c1914'}],{duration:160,delay:TV===1?0:TV===2?100:60,fill:'both'});
-  if(TV===3){bang=performance.now()/1000;const go=()=>{if(!full&&dust(performance.now()/1000))requestAnimationFrame(go)};go()}},
- done(){if(full)return;full=true;lab.style.opacity='';b.classList.add('full');R.classList.add('formed');const c=getComputedStyle(fill).backgroundColor;if(!RM&&!S.tapped)b.animate([{backgroundColor:c},{backgroundColor:'#ff8a1a'}],{duration:220});lab.getAnimations().forEach(a=>a.cancel());[...b.children].forEach(e=>e!==lab&&e.remove())}}})();
+const light=el('light'),fill=el('fill'),edge=el('hid','<i></i>').firstChild;let q=0,from=-1,t0=0,full=false,lit=false,going=false,formed;
+const line=x=>{edge.style.transform=`translateX(${(x*100).toFixed(2)}%)`;edge.style.opacity=x>.004&&x<.996?1:0},
+ put=x=>{light.style.clipPath=`inset(0px ${(100-x*100).toFixed(2)}% 0px 0px)`;line(x);lab.style.opacity=lit?1:.45+.55*soft(x01((x-.36)/.28))}; // the word lights up as the light passes it
+put(0);
+return{formed:new Promise(r=>formed=r),lit(){lit=true},
+ step(ms){if(full||going||RM)return;if(!S.can)q=Math.max(q,LOAD*S.p);else{if(from<0){from=q;t0=ms}q=from+(1-from)*x01((ms-t0)/TOP)}put(q)},
+ // orange: the white word ends exactly where the orange begins, and the same word in dark lies on the orange
+ orange(){if(full||going)return;going=true;if(RM)return this.done();put(1);const B=b.getBoundingClientRect(),l=lab.getBoundingClientRect(),dark=document.createElement('span');dark.textContent=lab.textContent;dark.style.top=l.top-B.top+'px';fill.append(dark);edge.parentNode.classList.add('hot');
+  const s=performance.now(),go=()=>{if(full)return;const x=soft(x01((performance.now()-s)/900));fill.style.clipPath=`inset(0px ${(100-x*100).toFixed(2)}% 0px 0px)`;lab.style.clipPath=`inset(-9px -9px -9px ${(x*B.width-l.left+B.left).toFixed(2)}px)`;line(x);if(x<1)requestAnimationFrame(go);else requestAnimationFrame(()=>this.done())};go()},
+ done(){if(full)return;full=true;lab.style.opacity=lab.style.clipPath='';b.classList.add('full');R.classList.add('formed');[...b.children].forEach(e=>e!==lab&&e.remove());formed()}}})();
 /* everything is here: the screens collapse by themselves and the fog opens on the first picture; the film waits for a tap */
-let clear,stowed;const seen=Promise.all([new Promise(r=>clear=r),new Promise(r=>stowed=r)]).then(()=>{R.classList.add('seen');if(!S.tapped&&!S.begun)forge?.run()});
-const peek=()=>{if(!M||S.begun||S.peek||M.busy())return;S.rest=true;R.classList.add('rest');let away=RM;if(RM)stowed();else M.stow().then(()=>{away=true;stowed()});const t=performance.now(),go=()=>{if(S.begun)return;if(away&&(S.live&&(Math.abs(am)<.03||RM)||performance.now()-t>1600)){S.peek=true;R.classList.add('peek')}else requestAnimationFrame(go)};go()};
+let clear,stowed;const seen=Promise.all([new Promise(r=>clear=r),new Promise(r=>stowed=r),forge?.formed]).then(()=>{R.classList.add('seen')});
+const peek=()=>{if(!M||S.begun||S.peek||M.busy())return;S.rest=true;R.classList.add('rest');let away=RM;const gone=()=>{away=true;stowed();setTimeout(()=>forge.orange(),100)};if(RM)gone();else M.stow().then(gone);const t=performance.now(),go=()=>{if(S.begun)return;if(away&&(S.live&&(Math.abs(am)<.03||RM)||performance.now()-t>1600)){S.peek=true;R.classList.add('peek')}else requestAnimationFrame(go)};go()};
 /* the menu works before the film: another screen goes straight there, "start" starts */
-if(M){document.getElementById('menu').addEventListener('click',e=>{const k=e.target.closest('[data-go]')?.dataset.go;if(!k||S.begun)return;e.stopPropagation();S.menu(false);if(k==='m_home')return begin();begin(true);S.to(k)},true);
- const sw=document.createElement('div');sw.id='sw';for(const n of[1,2,3]){const a=document.createElement('a'),u=new URL(location.href);u.searchParams.set('v',n);a.href=u.href;a.textContent=n;a.ariaLabel='Test '+n;if(n===TV)a.setAttribute('aria-current','true');a.addEventListener('click',e=>e.stopPropagation());sw.append(a)}L.append(sw)}
+if(M)document.getElementById('menu').addEventListener('click',e=>{const k=e.target.closest('[data-go]')?.dataset.go;if(!k||S.begun)return;e.stopPropagation();S.menu(false);if(k==='m_home')return begin();begin(true);S.to(k)},true);
 let last=0,t=0,r=0,am=0,ph=0;const ease=x=>x*x*(3-2*x);
 function draw(ms){if(S.gone||S.clear)return;requestAnimationFrame(draw);const dt=Math.min(.05,(ms-last)/1000||.016);last=ms;if(!RM)t+=dt;
- const to=S.q>=1&&S.app&&(!M||M.ready())?1:(M?S.q*.65+M.share()*.35:S.q)*.96;if(had)S.p=Math.min(to,S.p+dt/1.9);if(!S.begun)M?.step(ms/1000,dt);line.style.transform=`scaleX(${S.p})`;
+ const to=S.q>=1&&S.app&&(!M||M.ready())?1:(M?S.q*.65+M.share()*.35:S.q)*.96;if(had)S.p=Math.min(to,S.p+dt/1.9);if(!S.begun)M?.step(ms/1000,dt);forge?.step(ms);line.style.transform=`scaleX(${S.p})`;
  if(!S.can&&(S.p>=1||ms-beat>15000)){S.can=true;L.classList.add('can');b.removeAttribute('aria-disabled');if(M)setTimeout(peek,RM?250:620);if(S.want)begin()}
  if(S.peek&&!S.shown){r=Math.min(1,r+dt/(RM?.4:1.1));if(r>=1){S.clear=true;c.remove();g?.getExtension('WEBGL_lose_context')?.loseContext();clear();return}}
  if(S.shown){r=Math.min(1,r+dt/(RM?.4:1.5));if(!S.roll&&(r>.1||!g)){S.roll=true;if(v.src)v.play().catch(()=>{})}if(r>=1){S.gone=true;L.remove();g?.getExtension('WEBGL_lose_context')?.loseContext();return}}
