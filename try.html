@@ -306,7 +306,7 @@ nav{position:fixed;z-index:40;top:max(12px,env(safe-area-inset-top));right:calc(
 .lab b,#lG b{font-size:24px}.lab span,#lG span{font-size:13px}#clock{line-height:1.1;bottom:calc(var(--bar) + max(32px,var(--chin) + 28px))}#clock b{font-size:38px}#clock span{font-size:14px}#clock b span{font-size:inherit}}
 </style>
 <style>
-/* try : there is ONE button, the real one, in its final place and size from the first frame. Only its inside changes: nothing is swapped, scaled or moved (owner, 2 Jan 2027: no shifting) */
+/* the start button while the page loads: ONE button, in its final place and size from the first frame. Only its inside changes: nothing is swapped, scaled or moved (owner, 2 Jan 2027: no shifting) */
 .pages #load #begin{opacity:1;visibility:visible;transform:none;transition:none;background:#ffffff1f;box-shadow:inset 0 0 0 1px #ffffff47;color:#fff;isolation:isolate}.pages #load #begin.full{box-shadow:none;background:var(--monarch);color:var(--ink)}
 .pages #load .txt{z-index:3}
 #begin .in{position:absolute;inset:0;z-index:-1;border-radius:99px;pointer-events:none}
@@ -314,6 +314,38 @@ nav{position:fixed;z-index:40;top:max(12px,env(safe-area-inset-top));right:calc(
 #begin .glow{opacity:0;background:linear-gradient(90deg,#fff0 calc(var(--x) - 90px),#ffffff1c calc(var(--x) - 48px),#ffffff57 var(--x),#ffffff1c calc(var(--x) + 48px),#fff0 calc(var(--x) + 90px))}#begin.sheen .glow{opacity:1}
 #begin .fill{background:var(--monarch);clip-path:inset(0 100% 0 0)}#begin .fill span{position:absolute;left:0;right:0;text-align:center;color:var(--ink)}
 .pages.rest #load>canvas{opacity:1}.pages.rest #load:before{opacity:0}.peek #load{background:none}.peek #mini:not(.fly){opacity:0;transition:opacity .25s}.peek nav{z-index:61}
+</style><style>
+/* One place for every button (owner, 2 Jan 2027): the spot of the pool's bar: --pad from both sides, 54 px high, --btn from the bottom.
+   A choice (pool or garden, plan or elevations, colours) is one joined bar. Going somewhere (map, kitchen, bedroom, write) is two separate buttons, the one we want people to tap on the right.
+   The two halves are always the same size, so every screen splits in the middle (owner, later on 2 Jan: "The buttons should have the same size").
+   Orange is only for Start: the main one is white, the other dark like the pool's bar */
+@media(max-aspect-ratio:1/1){
+:root{--half:calc(50% - 5px)}
+#dream .txt{display:grid;grid-template-columns:var(--half) 1fr;gap:0 10px;right:var(--pad);padding:0}
+#dream .txt>:is(p,small){grid-column:1/-1}#dream .txt>p{margin-bottom:var(--g)}#dream .txt>small{margin-top:12px}
+#dream .txt>:is(.go,button){box-sizing:border-box;grid-row:2;justify-self:start;display:grid;place-items:center;height:54px;padding:0 6px;border-radius:999px;font-size:16px;font-weight:650;white-space:nowrap;text-shadow:none;text-align:center;transition:opacity .5s .3s}
+/* during the film: one button, as wide as Start was. In the living room it splits in two */
+#dream .go{grid-column:1/-1;width:100%;z-index:1;background:#fff;color:var(--ink)}
+#dream #kit{grid-column:2;width:100%;background:#fff;color:var(--ink)}
+.fin:not(.nogl) #dream .go{width:var(--half);background:#10241bb3;color:#fff}
+.fin #dream .go[data-t=room]{grid-column:2;width:100%;background:#fff;color:var(--ink)}
+.fin #dream #kit[data-t=living]{grid-column:1;background:#10241bb3;color:#fff}
+.fin:not(.kit):not(.parted) #dream .go{transition:width .55s cubic-bezier(.5,0,.15,1),background .3s .38s,color .3s .38s}
+.fin:not(.kit):not(.parted) #dream #kit{transition:none;animation:word .3s .38s both}
+@keyframes word{0%{color:#0c191400}}
+/* one way on: one button */
+#bedGo{right:var(--pad);padding:0!important}#bedGo .go{box-sizing:border-box;width:100%;height:54px;display:grid;place-items:center;padding:0;font-size:16px;background:#fff;color:var(--ink)}
+/* choices: the pool's bar everywhere */
+#plans .pick{width:calc(100vw - 2*var(--pad));display:flex}#plans .pick button{flex:1 1 0;padding:10px 6px;font-size:16px}.pick.gardens button,.pick.gardens button:last-child{flex:1 1 0!important;padding:10px 2px;white-space:nowrap}
+#fronts{right:0;padding:5px}#fronts button{flex:1 1 0;justify-content:center;padding:0 6px}
+#full .pick{left:var(--pad)!important;right:var(--pad);transform:none!important;display:flex;padding:5px}#full .pick button{flex:1 1 0;min-height:44px;padding:10px 4px;font-size:16px;white-space:nowrap}
+#own .card .pick{display:flex;right:8px}#own .card .pick button{flex:1 1 0;padding-left:2px;padding-right:2px;white-space:nowrap}#own .card .pick:has(:nth-child(3)) button{font-size:clamp(11.5px,4.5cqw,14px)}
+#own .idea:not(.two) .row{flex-direction:row-reverse;justify-content:space-between}#own .idea.two .row{align-items:flex-end}
+/* the last screen */
+#quote{background:none;padding:0;border-radius:0;width:auto;max-width:none;bottom:calc(var(--bar) + var(--btn))}#quote div{display:grid;grid-template-columns:var(--half) 1fr;gap:10px}
+#quote a{display:grid;place-items:center;min-height:54px;padding:0 6px;font-size:16px;background:#10241bb3;color:#fff}#quote a.R,#quote a.R:hover{background:#fff;color:var(--ink)}#quote a:not(.R):hover{background:#10241bb3;color:#fff}
+}
+@media(max-aspect-ratio:1/1) and (max-width:350px){#dream .txt>:is(.go,button),#quote a,#full .pick button,.pick.gardens button{font-size:15px}#fronts button{font-size:15px;gap:7px}}
 </style></head>
 <body>
 <div id="load"><canvas aria-hidden="true"></canvas><div class="line"><i></i></div><p role="status" data-t="load">Loading your experience</p><div class="txt"><p data-t="from">A 3+1 bedroom house near Guimarães, from&nbsp;€450,000</p><button class="go" id="begin" aria-disabled="true" data-t="go_start">Start</button><small data-t="cgi">* Computer-generated images</small></div></div>
@@ -405,11 +437,11 @@ the castle</span></div>
 <section id="close" data-tone="light">
   <div class="words"><h2 data-t="close">Let’s talk about it</h2><p data-t="flex">Under construction, building licence issued. Write to us with any question.</p><a class="ph" href="mailto:geral@backwall.studio?subject=Moradia%20T3%2B1%20Guimar%C3%A3es">geral@backwall.studio</a><dl class="who"><dt data-t="wh_s">Structure</dt><dd data-t="wh_n">Name coming soon</dd><dt data-t="wh_b">Finishing</dt><dd data-t="wh_o">The owner, a builder</dd><dt data-t="wh_w">Website</dt><dd><a href="https://backwall.studio/" data-t="studio">Backwall Studio</a></dd></dl><p class="mock" data-t="d_img">The images are computer generated. The finished house may differ.</p><p class="mock"><span data-t="mock">Estimated price, not final.</span> &nbsp; <a href="credits.html" data-t="cred">Credits</a></p></div>
   <div class="vid"><video id="vEnd" muted playsinline preload="none" aria-hidden="true"></video></div>
-  <div id="quote"><b data-t="q1">Liked this experience?</b><div><a href="3d.html" data-t="q3d">See it in 3D</a><a href="vr.html" data-t="vr">VR</a><a class="off" href="experience.html#offer" data-t="more-info">+ info</a></div></div>
+  <div id="quote"><div><a href="3d.html" data-t="q3d">See it in 3D</a><a class="R" href="mailto:geral@backwall.studio?subject=Moradia%20T3%2B1%20Guimar%C3%A3es" data-t="q_mail">Write to us</a></div></div>
 </section>
 </main>
 <div id="full" role="dialog" aria-modal="true" aria-hidden="true"></div>
 <script src="v3/try-start.js"></script>
-<script type="module" src="v3/app.js"></script>
+<script type="module" src="v3/try-app.js"></script>
 </body>
 </html>
