@@ -1,0 +1,42 @@
+// The first seconds: how to get about, shown instead of told. On a phone the outline of a thumb rests on the left circle and pushes its knob, and the picture really steps forward and comes back; then the right circle, and the picture turns
+// and comes back. On a computer four keys and a mouse do the same. Any touch ends it at once, where the picture is then. main.js loads this file only as long as somebody needs it (or asks for it in the menu) and lets it go when it is over.
+import { t } from './words.js';
+const $ = id => document.getElementById(id), KEEP = 'casa-3d-moves', STEP = .33, TURN = 14 * Math.PI / 180, LONG = 2.1, FADE = .3, CALM = 6, PUSH = .85, TOUCH = ['pointerdown', 'keydown', 'wheel'], CSS = `#hint{position:fixed;inset:0;z-index:3;pointer-events:none;font-weight:600;line-height:1.25;text-shadow:0 1px 3px #06130d8c,0 1px 12px #06130dcc}#hint .p{position:absolute;opacity:0;transition:opacity ${FADE}s}#hint .p.on{opacity:1}#hint .p.cut{transition-duration:.12s}
+#hint svg{display:block;overflow:visible;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 5px #06130d73)}#hint b{font-weight:600}#hint .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#hint .th{bottom:var(--b);width:var(--s);height:var(--s)}#hint .th>svg{width:100%;height:100%}#hint .l{left:var(--pl)}#hint .r{right:var(--pr)}#hint .th b{position:absolute;top:50%;translate:0 -50%;left:calc(100% + 12px);width:max-content;max-width:calc(100vw - 2*var(--pl) - 2*var(--s) - 18px);text-wrap:balance}#hint .r b{left:auto;right:calc(100% + 12px);text-align:right}:root.lie #hint .th b{top:0;translate:none;max-width:none}
+#hint b svg{width:32px;height:32px;margin-bottom:2px;stroke-width:2.2;filter:drop-shadow(0 0 1.5px #06130dd9) drop-shadow(0 0 7px #06130db3)}#hint .r b svg{margin-left:auto}#hint .d b svg{margin:0 auto 2px}#hint .d{left:50%;translate:-50% 0;bottom:calc(var(--b) + 62px);text-align:center;display:grid;justify-items:center;gap:12px}#hint .d rect,#hint .d path{fill:#0c191433}#hint .d text{fill:#fff;stroke:none;font-size:16px;font-weight:650;text-anchor:middle;text-shadow:none}#hint .d .in,#hint .d g.in rect{fill:#fff}#hint .d g.in text{fill:#0c1914}`;
+// a thumb that points up, its tip round 0 0; rot: how it comes out of the hand that holds the phone
+const THUMB = 'M-33 190C-34 130-37 92-36 66C-35 44-30 26-29 3C-28-18-15-30 0-30C15-30 28-18 29 3C30 26 34 44 35 66C36 92 42 130 50 190', FOLD = 'M-19 61Q0 68 19 61M-15 69Q0 75 15 69';
+const thumb = m => `<svg viewBox="-54 -54 108 108" aria-hidden="true"><g><path d="${THUMB}" fill="#ffffff2e" transform="scale(${m} 1)"/><path d="${FOLD}" stroke-width="1.6" opacity=".8"/></g></svg>`, key = (n, x, y) => `<g data-k="${n}"><rect x="${x}" y="${y}" width="40" height="40" rx="11"/><text x="${x + 20}" y="${y + 26}">${n}</text></g>`;
+const KEYS = `<svg width="132" height="86" viewBox="0 0 132 86" aria-hidden="true">${key('W', 46, 0)}${key('A', 0, 46)}${key('S', 46, 46)}${key('D', 92, 46)}</svg>`, MOUSE = '<svg width="132" height="86" viewBox="-66 -43 132 86" aria-hidden="true"><g><path d="M-23-8C-23-27-14-37 0-37V-8Z" class="in"/><path d="M-23-8C-23-27-14-37 0-37S23-27 23-8V13A23 24 0 0 1-23 13ZM-23-8H23M0-37V-8" style="fill:none"/></g></svg>';
+const known = () => { try { return !!localStorage.getItem(KEEP); } catch { return false; } };
+const ARROW = { walk: 'M12 20V4M5.500 10.500 12 4l6.500 6.500', look: 'M3 12h18M7.500 7.500 3 12l4.500 4.500M16.500 7.500 21 12l-4.500 4.500' };
+// F: where he stands and looks, free: may he stand there (floor.js), hand: a touch screen, busy: something else is open, again: asked for in the menu
+export function makeFirst({ F, free, hand, busy, again }) {
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches, css = document.createElement('style'), box = document.createElement('div'), part = {}, know = { walk: false, look: false }, used = { walk: 0, look: 0 }, knobs = { walk: $('pad').lastElementChild, look: $('eye').lastElementChild }; css.textContent = CSS; box.id = 'hint';
+  for (const [n, c, art] of [['walk', hand ? 'th l' : 'd', hand ? thumb(1) : KEYS], ['look', hand ? 'th r' : 'd', hand ? thumb(-1) : MOUSE]]) { const p = part[n] = document.createElement('div'); p.className = 'p ' + c; p.innerHTML = `${art}<b aria-hidden="true">${still ? `<svg viewBox="0 0 24 24"><path d="${ARROW[n]}"/></svg>` : ''}<span></span></b>`; box.append(p); }
+  const say = document.createElement('p'); say.className = 'sr'; say.setAttribute('role', 'status'); box.append(say); document.head.append(css); document.body.append(box);
+  let on = '', was = '', T = 0, wait = again ? .35 : .7, at = null, rounds = 0, over = false; const list = () => ['walk', 'look'].filter(n => again || !know[n]);
+  // s: how far the knob is pushed, -1 to 1 (the mouse: how far it has been drawn aside)
+  const show = (n, s) => {
+    const q = part[n].querySelector('g'), x = +(n === 'look'), side = x ? -1 : 1, k = knobs[n].parentElement.clientWidth * .28 * s; if (!hand && !x) { for (const g of part[n].querySelectorAll('[data-k]')) g.classList.toggle('in', g.dataset.k === (s > .04 ? 'W' : s < -.04 ? 'S' : '')); return; }
+    if (!hand) return q.setAttribute('transform', `translate(${-30 * s} 0)`); knobs[n].style.transform = s ? `translate(${x * k}px,${(x - 1) * k}px)` : '';
+    q.setAttribute('transform', `translate(${x * 30.2 * s} ${(x - 1) * 30.2 * s}) rotate(${side * (document.documentElement.classList.contains('lie') ? 58 : 36) + (x ? 5 : 3) * s})`); };
+  const hide = cut => { if (!on) return; part[on].classList.toggle('cut', !!cut); part[on].classList.remove('on'); if (hand) knobs[on].style.transform = ''; on = ''; };
+  const end = () => { if (over) return; over = true; hide(true); for (const e of TOUCH) removeEventListener(e, stop, true); setTimeout(() => { box.remove(); css.remove(); }, 200); };
+  const stop = () => { hide(true); wait = CALM; if (again) { again = false; if (known()) end(); } }; for (const e of TOUCH) addEventListener(e, stop, { capture: true, passive: true });
+  const begin = n => { on = was = n; T = 0; const p = part[n]; p.classList.remove('cut'); p.querySelector('span').textContent = t(n === 'walk' ? 'Walk' : 'Look around'); const s = t(hand ? 'Left circle: walk.\nRight circle or drag: look.' : 'Drag to look. W A S D or the arrows to walk.'); if (say.textContent !== s) say.textContent = s;
+    let far = 0; if (n === 'walk' && !still) { const a = -Math.sin(F.yaw), b = -Math.cos(F.yaw); while (far < STEP && free(F.x + a * (far + .03), F.z + b * (far + .03), F.x + a * far, F.z + b * far)) far += .03; if (far < .08) far = 0; }      // only as far as there is floor
+    at = { x: F.x, z: F.z, yaw: F.yaw, far }; show(n, still && n === 'walk' ? PUSH : 0); p.classList.add('on'); };
+  return { stop, end, get on() { return on; },
+    // every frame, before the camera is set. walks, circle, drags: what he does himself right now, however little; held: a finger is down, also one that lies still: nothing may move under it. false: it is over
+    tick(dt, walks, circle, drags, held) {
+      if (over) return false; if (walks) used.walk += dt; if (circle) used.look += dt; else if (drags) used.look += dt * (hand ? .15 : .3); const his = walks || circle || drags || held; if (his) { hide(true); wait = CALM; } for (const n in know) if (used[n] > .25) know[n] = true;
+      if (know.walk && know.look) { try { localStorage.setItem(KEEP, '1'); } catch { } if (!again) { end(); return false; } } if (his) return true;
+      if (busy()) { hide(true); wait = Math.max(wait, 1.2); return true; } if (!on) { if ((wait -= dt) <= 0) { const L = list(); begin(L[(L.indexOf(was) + 1) % L.length]); } return true; }
+      T += dt; const u = Math.min(1, Math.max(0, (T - FADE) / (still ? 3 : LONG)));
+      if (!still) { const w = u * 2 * Math.PI, e = u < 1 ? (1 - Math.cos(w)) / 2 : 0; F.idle = 0; F.vy = F.vp = 0;      // the knob is the speed, e the way it adds up to: out, and back to the very same place
+        if (on === 'walk') { F.x = at.x - Math.sin(at.yaw) * at.far * e; F.z = at.z - Math.cos(at.yaw) * at.far * e; } else F.yaw = at.yaw - TURN * e; show(on, on === 'look' && !hand ? e : u < 1 ? Math.sin(w) * PUSH : 0); }
+      if (u === 1) { const last = list().at(-1) === on; if (last) rounds++; hide(); wait = last ? rounds < 4 ? 3.4 : 9 : .25; } return true;
+    } };
+}

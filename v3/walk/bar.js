@@ -8,13 +8,13 @@ export const page = { w: innerWidth, h: innerHeight, turned: false };
 export const at = e => page.turned ? [e.clientY, innerWidth - e.clientX] : [e.clientX, e.clientY];
 export const box = el => { const r = el.getBoundingClientRect(); return page.turned ? { left: r.top, top: innerWidth - r.right, width: r.height, height: r.width } : r; };
 
-// ---------- a stick: a ring with a knob. The finger that pressed it keeps it, also outside the ring; free() lets go
+// ---------- a stick: a ring with a knob. The finger that pressed it keeps it, also outside the ring; free() lets go; held: a finger is on it
 export function makeStick(pad, move) {
   const knob = pad.lastElementChild; let id = null; const put = (x, y) => { const k = pad.clientWidth * .28; knob.style.transform = x || y ? `translate(${x * k}px,${y * k}px)` : ''; move(x, y); };
   const push = e => { const b = box(pad), R = b.width / 2, [px, py] = at(e); let x = (px - b.left - R) / R, y = (py - b.top - R) / R; const m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m; } put(x, y); };
   const free = () => { if (id === null) return; const was = id; id = null; put(0, 0); try { pad.releasePointerCapture(was); } catch { } };
   pad.addEventListener('pointerdown', e => { e.preventDefault(); if (id !== null) return; id = e.pointerId; pad.setPointerCapture(id); pad.classList.add('used'); push(e); }); pad.addEventListener('pointermove', e => { if (e.pointerId === id) push(e); });
-  for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(n, e => { if (e.pointerId === id) free(); }); return { free };
+  for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(n, e => { if (e.pointerId === id) free(); }); return { free, get held() { return id !== null; } };
 }
 
 // ---------- two fingers. A browser sends a click only for a finger that is alone on the screen: with one thumb on a stick every button was dead for the other.
@@ -27,7 +27,7 @@ function twoThumbs() {
 }
 
 // ---------- the menu, and lying down in full screen
-// on.open(): the menu opens, on.turn(): the page lies the other way now, on.words(), on.gopro(yes); hand: a touch screen; levels, level, set: the Quality switch of the newer look (the same three the map takes), without it its place stays hidden
+// on.open(): the menu opens, on.turn(): the page lies the other way now, on.words(), on.gopro(yes), on.how(): how to move; hand: a touch screen; levels, level, set: the Quality switch of the newer look (the same three the map takes), without it its place stays hidden
 export function makeBar({ hand, track, on, levels = [], level = () => '', set: choose = () => { } }) {
   const M = $('menu'), B = $('burger'), sheet = M.querySelector('.sheet'), isOpen = () => root.classList.contains('menu'), cl = v => Math.min(1, Math.max(0, v));
   twoThumbs();
@@ -68,6 +68,7 @@ export function makeBar({ hand, track, on, levels = [], level = () => '', set: c
   const Q = $('level'); if (levels.length) { Q.hidden = false; Q.append(Object.assign(document.createElement('span'), { id: 'q' }), ...levels.map(([v, n]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v; b.dataset.n = n; b.onclick = () => { if (v !== level()) { set(false); choose(v); } }; return b; })); }
   $('gopro').onclick = () => { const o = $('gopro').getAttribute('aria-checked') !== 'true'; track('gopro-' + (o ? 'on' : 'off')); on.gopro(o); buzz(12); setTimeout(() => set(false), 240); };      // the switch is seen to move, then the glass opens the view
   $('lie').onclick = () => { const o = !isOn(); track(o ? 'landscape' : 'landscape-off'); set(false); lie(o); };
+  $('how').onclick = () => { track('how'); set(false); on.how(); };
   $('lang').onclick = () => { root.lang = root.lang === 'pt' ? 'en' : 'pt'; on.words(); try { localStorage.casaLang = root.lang; } catch { } };
   (window.requestIdleCallback || setTimeout)(lens); lay();
   return { set, lie, lay, stay, away, get open() { return isOpen(); }, get on() { return isOn(); }, wide(o) { $('gopro').setAttribute('aria-checked', o); },
