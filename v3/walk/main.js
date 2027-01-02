@@ -6,7 +6,8 @@ import { Grab } from './grab.js';
 import { loadDoors } from './doors.js';
 import { makeReal } from './realism.js';
 import { t } from './words.js';
-import { makeMap } from './map.js';
+import { makeMap, room } from './map.js';
+import { makeColours } from './colours.js';
 const $ = id => document.getElementById(id), P = Math.PI, YARD = document.body.dataset.yard, KEEP = 'casa-3d-at', EYE = 1.62, WALK = 2.1, RUN = 5, track = n => window.TRACK?.('3d-' + n), HAND = matchMedia('(pointer: coarse)').matches, MEM = navigator.deviceMemory || (HAND ? 6 : 8);
 // yaw: 0 looks to the back of the house, P/2 to the pool, P to the front, -P/2 to the gate
 const PLACES = [{ n: 'Living room', x: 3.72, z: -4.05, yaw: 2.45, pitch: -.1 }, { n: 'Kitchen', x: 5.7, z: -4.2, yaw: -P / 2 - .3 }, { n: 'Suite', x: 17.3, z: -1.3, yaw: P / 2 - .9, pitch: -.1 }, { n: 'Office', x: 17.2, z: -5.5, yaw: .5, pitch: -.1 }, { n: 'Bedroom 1', x: 10.6, z: -1.1, yaw: 0, pitch: -.1 }, { n: 'Bedroom 2', x: 13.7, z: -1.1, yaw: 0, pitch: -.1 }, { n: 'Bathroom', x: 11.72, z: -6.62, yaw: 1.12, pitch: -.14 }, { n: 'Second bathroom', x: 14.72, z: -6.62, yaw: 1.12, pitch: -.14 },
@@ -14,19 +15,20 @@ const PLACES = [{ n: 'Living room', x: 3.72, z: -4.05, yaw: 2.45, pitch: -.1 }, 
 const area = (x, z, was) => { const m = was === 'in' ? .3 : 0; return x > -m && x < 18.3 + m && z < m && z > -8.2 - m && !(x < 5.2 - m && z < -5 - m) ? 'in' : x < (was === 'pool' ? -7 : -8) ? 'pool' : 'front'; };
 const F = { x: 0, z: 0, y: 0, yaw: 0, pitch: 0, vy: 0, vp: 0, stick: [0, 0], ratio: Math.min(devicePixelRatio || 1, HAND ? MEM >= 8 ? 2 : 1.5 : 2), slow: 0, light: 0, ms: 16, place: 0, area: 'in', fade: 0, to: 1, idle: 0 };
 const bar = v => { $('bar').style.transform = `scaleX(${v})`; }, fail = (s, e) => { console.warn(e); document.body.classList.add('bad'); $('msg').textContent = t(s); };
-const map = makeMap(YARD);
-let home, walk, grab, doors, real, renderer, cam, scene, size = '', last = 0, drawn = 0, walked = false, looked = false, next = null, said = 0;
+const map = makeMap({ yard: YARD, places: PLACES, go: i => { track(PLACES[i].n.toLowerCase().replace(' ', '-')); jump(i); } });
+let home, walk, grab, doors, real, renderer, cam, scene, size = '', last = 0, drawn = 0, walked = false, looked = false, next = null, told = -1e9, bye = 0; const said = {};
+const tell = (s, key, ms = 1600) => { if (key) said[key] = 1; told = performance.now(); $('tip').textContent = t(s); $('tip').classList.add('on'); clearTimeout(bye); bye = setTimeout(() => $('tip').classList.remove('on'), ms); };
 
 // ---------- words and buttons
 function words() {
-  const pt = document.documentElement.lang === 'pt'; document.title = t('Inside the house, 3D'); for (const e of document.querySelectorAll('[data-t]')) { e.dataset.en ||= e.textContent; e.textContent = pt && e.dataset.pt || t(e.dataset.en); } $('back').href = (pt ? './?lang=pt' : './') + '#close'; $('places').setAttribute('aria-label', t('Places')); $('yard').setAttribute('aria-label', t('Your backyard')); $('stone').setAttribute('aria-label', t('Pool stone')); $('front').setAttribute('aria-label', t('Kitchen colour'));
+  const pt = document.documentElement.lang === 'pt'; document.title = t('Inside the house, 3D'); for (const e of document.querySelectorAll('[data-t]')) { e.dataset.en ||= e.textContent; e.textContent = pt && e.dataset.pt || t(e.dataset.en); } $('back').href = (pt ? './?lang=pt' : './') + '#close'; $('yard').setAttribute('aria-label', t('Your backyard')); for (const b of $('yard').children) b.setAttribute('aria-label', t(b.dataset.v === 'pool' ? 'With pool' : 'With the oak')); map.words();
   $('hint').lastElementChild.textContent = t(HAND ? 'Drag to look. Use the circle to walk.' : 'Drag to look. W A S D or the arrows to walk.');
-  $('places').replaceChildren(...PLACES.map((p, i) => { const b = document.createElement('button'); b.textContent = t(p.n); b.onclick = () => { track(p.n.toLowerCase().replace(' ', '-')); jump(i); }; return b; })); here(true);
+  here(true);
   if (grab?.on) grab.list(grab.page);
 }
 function here(force) {      // which place you are at now: the name and the buttons follow your feet
   let best = F.place, d = 1e9; PLACES.forEach((p, i) => { const q = Math.hypot(p.x - F.x, p.z - F.z) + (area(p.x, p.z) === F.area ? 0 : 6) - (i === F.place ? 1 : 0); if (q < d) { d = q; best = i; } }); if (best === F.place && !force) return; F.place = best; window.PLACE = '3d-' + PLACES[best].n.toLowerCase().replace(' ', '-');
-  $('name').textContent = t(PLACES[best].n); $('tree').hidden = YARD !== 'garden' || !['Garden', 'Oak', 'Tree house'].includes(PLACES[best].n); [...$('places').children].forEach((b, i) => b.setAttribute('aria-pressed', i === best)); const b = $('places').children[best]; if (b) $('places').scrollTo({ left: b.offsetLeft - ($('places').clientWidth - b.offsetWidth) / 2, behavior: force ? 'auto' : 'smooth' });
+  map.near = PLACES[best].n; $('tree').hidden = YARD !== 'garden' || !['Garden', 'Oak', 'Tree house'].includes(PLACES[best].n);
 }
 const stand = (x, z, yaw, pitch = 0) => { F.x = x; F.z = z; F.yaw = yaw; F.pitch = pitch; F.y = walk.floor(x, z) ?? 0; F.vy = F.vp = 0; F.area = area(x, z, ''); };
 const jump = i => { if (grab?.on) grab.close(); next = () => { const p = PLACES[i]; F.place = i; stand(p.x, p.z, p.yaw, p.pitch); here(true); }; F.to = 0; F.idle = 0; };
@@ -49,10 +51,11 @@ function step(dt, now) {
   if (m > .05) { const v = (k('ShiftLeft', 'ShiftRight') ? RUN : HAND ? 2.6 : WALK) * Math.min(1, m) / m * dt, c = Math.cos(F.yaw), s = Math.sin(F.yaw); [F.x, F.z] = walk.step(F.x, F.z, (a * c + b * s) * v, (-a * s + b * c) * v); F.idle = 0; if (!walked) { walked = true; track('walk'); touched(); } }
   if (!look && Math.abs(F.vy) + Math.abs(F.vp) > 1e-4) { F.yaw += F.vy; F.pitch = Math.max(-1.4, Math.min(1.4, F.pitch + F.vp)); F.vy *= .9; F.vp *= .88; F.idle = 0; }
   const y = walk.floor(F.x, F.z); if (y !== null) F.y += (y - F.y) * Math.min(1, dt * 12); if (F.fade !== F.to) { F.fade = F.to > F.fade ? Math.min(F.to, F.fade + dt / .32) : Math.max(F.to, F.fade - dt / .14); F.idle = 0; if (!F.fade && next) { next(); next = null; F.to = 1; } }
-  fit(); close(); cam.position.set(F.x, F.y + EYE, F.z); cam.rotation.set(F.pitch, F.yaw, 0, 'YXZ'); cam.updateMatrixWorld(); doors?.tick(dt, cam.position); F.area = area(F.x, F.z, F.area); here(); map(F.x, F.z, F.yaw, F.area !== 'in');
+  fit(); close(); cam.position.set(F.x, F.y + EYE, F.z); cam.rotation.set(F.pitch, F.yaw, 0, 'YXZ'); cam.updateMatrixWorld(); doors?.tick(dt, cam.position); F.area = area(F.x, F.z, F.area); here(); map.at(F.x, F.z, F.yaw, F.area !== 'in');
   home.garden.scale1 = F.light > 1 ? .3 : F.light ? .5 : 1; home.near(F.light > 1 ? null : F.area, F.x, F.z, F.y + EYE); home.fine.on = !F.light; home.tick(dt); home.U.uFade.value = F.fade; home.U.uTime.value = now / 1000 % 1000;
-  if (grab) { if (F.area !== 'in' && grab.on) grab.close(); grab.show(cam.position); grab.shine(dt); } const out = F.area !== 'in'; if (out !== document.body.classList.contains('out')) document.body.classList.toggle('out', out); const kit = !out && F.x > 5.3 && F.x < 9.1 && F.z > -4.9; if (kit !== document.body.classList.contains('kit')) document.body.classList.toggle('kit', kit);
-  if (looked && !said && home.living.now) { said = 1; $('tip').classList.add('on'); setTimeout(() => $('tip').classList.remove('on'), 5200); }
+  if (grab) { if (F.area !== 'in' && grab.on) grab.close(); grab.show(cam.position); grab.shine(dt); } const out = F.area !== 'in'; if (out !== document.body.classList.contains('out')) document.body.classList.toggle('out', out);
+  // what a tap does, said once for each kind of thing when it is in front of you
+  if (looked && now - told > 9000) { const r = F.area === 'in' ? room(F.x, F.z) : ''; if (!said.kitchen && r === 'Kitchen') tell('Tap the cupboards to change their colour', 'kitchen', 5200); else if (!said.things && r === 'Living room' && home.living.now) tell('Tap the furniture to change its colour', 'things', 5200); else if (!said.stone && YARD === 'pool' && F.area !== 'in' && F.x < -3) tell('Tap the stone to change its colour', 'stone', 5200); }
 }
 function tick(now) {
   if (document.hidden) return; const ms = now - last; F.idle += ms; if (F.idle > 2500 && now - drawn < 45) return; const dt = Math.min(.1, Math.max(.001, (now - drawn) / 1000)); last = drawn = now; step(dt, now); renderer.info.reset(); render();
@@ -60,7 +63,7 @@ function tick(now) {
 }
 
 // ---------- fingers, mouse, keys
-let look = null, press = null, thumb = null; const ray = new THREE.Raycaster();
+let look = null, press = null, thumb = null, hovered = 0; const ray = new THREE.Raycaster();
 const aim = e => { const q = $('c').getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - q.left) / q.width * 2 - 1, 1 - (e.clientY - q.top) / q.height * 2), cam); return ray.ray; }, over = e => { if (!grab) return null; const r = aim(e); return grab.look(r.origin, r.direction, F.area === 'in'); };
 const hover = q => { if (!grab) return; grab.near = q?.s || null; grab.hover([q]); $('c').style.cursor = q ? 'pointer' : ''; }, touched = () => document.body.classList.add('touched'), calm = () => { keys.clear(); press = look = thumb = null; grab?.drop(); F.stick = [0, 0]; $('knob').style.transform = ''; };
 function controls() {
@@ -75,11 +78,11 @@ function controls() {
       if (!p.far) { p.far = true; p.does = grab?.mode === 'rotate' ? 'turn' : grab?.mode === 'move' ? 'move' : 'look'; if (p.does === 'move') { const r = aim({ clientX: p.x, clientY: p.y }); grab.take(grab.cur, r.origin, r.direction); } if (p.does === 'look') { press = null; look = { id: e.pointerId, x: e.clientX, y: e.clientY }; return; } }
       if (p.does === 'turn') { grab.turn(dx * .01); p.x = e.clientX; } else { const r = aim(e); grab.drag(r.origin, r.direction); } return;
     }
-    if (look?.id !== e.pointerId) { if (!look && e.pointerType === 'mouse') hover(over(e)); return; }
+    if (look?.id !== e.pointerId) { if (!look && e.pointerType === 'mouse' && e.timeStamp - hovered > 60) { hovered = e.timeStamp; hover(over(e)); } return; }
     const s = (HAND ? 1.5 : 1.15) * 2 * Math.tan(cam.fov * P / 360) / c.clientHeight; F.vy = (e.clientX - look.x) * s; F.vp = (e.clientY - look.y) * s; F.yaw += F.vy; F.pitch = Math.max(-1.4, Math.min(1.4, F.pitch + F.vp)); look.x = e.clientX; look.y = e.clientY; look.t = performance.now(); if (!looked) { looked = true; track('look'); touched(); }
   });
-  for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) c.addEventListener(n, e => { if (look?.id === e.pointerId) { if (performance.now() - look.t > 60) F.vy = F.vp = 0; look = null; } if (press?.id === e.pointerId) { const p = press; press = null; if (p.far) { grab.drop(); if (grab.mode === 'move') grab.close(); } else if (n === 'pointerup' && grab) { if (p.q?.s) { track('tap-' + p.q.s.id.replace(/\d+$/, '')); looked = said = 1; $('tip').classList.remove('on'); } else if (p.q?.x) track('door'); grab.click(p.q); } } });
-  addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey) return; if (/^(Arrow|Key[WASD]$|Shift)/.test(e.code)) { keys.add(e.code); F.idle = 0; if (e.code !== 'ShiftLeft' && e.code !== 'ShiftRight') e.preventDefault(); } if (e.code === 'Escape' && grab?.on) grab.close(); });
+  for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) c.addEventListener(n, e => { if (look?.id === e.pointerId) { if (performance.now() - look.t > 60) F.vy = F.vp = 0; look = null; } if (press?.id === e.pointerId) { const p = press; press = null; if (p.far) { grab.drop(); if (grab.mode === 'move') grab.close(); } else if (n === 'pointerup' && grab) { if (p.q?.s) { track('tap-' + p.q.s.id.replace(/\d+$/, '')); looked = true; said.things = 1; $('tip').classList.remove('on'); } else if (p.q?.x) track(p.q.x === paint ? 'colour-' + p.q.name : 'door'); grab.click(p.q); } } });
+  addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey) return; if (/^(Arrow|Key[WASD]$|Shift)/.test(e.code)) { keys.add(e.code); F.idle = 0; if (e.code !== 'ShiftLeft' && e.code !== 'ShiftRight') e.preventDefault(); } if (e.code === 'Escape' && grab?.on) grab.close(); if (e.code === 'KeyM') $('map').click(); });
   addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', calm); document.addEventListener('visibilitychange', () => { last = drawn = performance.now(); if (document.hidden) calm(); }); addEventListener('resize', () => { F.idle = 0; });
   c.addEventListener('webglcontextlost', e => { e.preventDefault(); location.reload(); });
 }
@@ -87,8 +90,10 @@ function controls() {
 // ---------- start
 $('lang').onclick = () => { const l = document.documentElement.lang = document.documentElement.lang === 'pt' ? 'en' : 'pt'; words(); try { localStorage.casaLang = l; } catch { } }; $('again').onclick = () => location.reload(); $('shut').onclick = () => grab?.close();
 for (const b of $('yard').children) { b.setAttribute('aria-pressed', b.dataset.v === YARD); b.onclick = () => swap(b.dataset.v); }
-for (const b of $('stone').children) b.onclick = () => { track('stone-' + b.dataset.v); home.stone?.(b.dataset.v); for (const o of $('stone').children) o.setAttribute('aria-pressed', o === b); F.idle = 0; };
-const front = v => { home.fronts?.(v); try { sessionStorage.setItem('casa-3d-front', v); } catch { } for (const o of $('front').children) o.setAttribute('aria-pressed', o.dataset.v === v); F.idle = 0; }; for (const b of $('front').children) b.onclick = () => { track('kitchen-' + b.dataset.v); front(b.dataset.v); };
+// the next colour of a thing. What he chose stays when the other yard opens
+const KINDS = { kitchen: [['white', 'White cupboards'], ['green', 'Green cupboards'], ['blue', 'Blue cupboards'], ['sand', 'Sand cupboards']], stone: [['1', 'Travertine'], ['2', 'Light stone'], ['3', 'Dark stone']] }, COL = { kitchen: 'white', stone: '1' }; let paint = null;
+const colour = (k, v, quiet) => { const q = KINDS[k].find(q => q[0] === v) || KINDS[k][0]; COL[k] = q[0]; k === 'kitchen' ? home.fronts?.(q[0]) : home.stone?.(q[0]); try { sessionStorage.setItem('casa-3d-' + k, q[0]); } catch { } F.idle = 0; if (!quiet) { said[k] = 1; tell(q[1]); } };
+const nextColour = k => { const L = KINDS[k]; colour(k, L[(L.findIndex(q => q[0] === COL[k]) + 1) % L.length][0]); };
 let kept = null; try { kept = JSON.parse(sessionStorage.getItem(KEEP)); sessionStorage.removeItem(KEEP); } catch { } if (kept?.pic) { $('load').style.backgroundImage = `url(${kept.pic})`; $('load').classList.add('was'); }
 words(); bar(.04);
 try {
@@ -98,11 +103,11 @@ try {
   // the loading line: the big files count by how much of them has arrived
   let got = .04; const real0 = window.fetch, more = d => { got = Math.min(.94, got + d); bar(got); }; window.fetch = async (...a) => { const r = await real0(...a); more(.018); return r; };
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1; renderer.info.autoReset = false; scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(78, 1, .05, 4000);
-  [walk, home] = await Promise.all([loadWalk(), loadFather(() => more(.2))]); window.fetch = real0; scene.add(home); grab = new Grab(home, walk); grab.flat = true; scene.add(grab.group); doors = await loadDoors(home, walk); scene.add(doors.group); grab.extra.push(doors); try { if (sessionStorage.getItem('casa-3d-front') === 'green') front('green'); } catch { }
+  [walk, home] = await Promise.all([loadWalk(), loadFather(() => more(.2))]); window.fetch = real0; scene.add(home); grab = new Grab(home, walk); grab.flat = true; scene.add(grab.group); doors = await loadDoors(home, walk); scene.add(doors.group); paint = makeColours({ home, tap: nextColour }); grab.extra.push(doors, paint); for (const k of Object.keys(KINDS)) try { const v = sessionStorage.getItem('casa-3d-' + k); if (v && v !== KINDS[k][0][0]) colour(k, v, true); } catch { }
   const w = decodeURIComponent(location.hash.slice(1)), i = kept ? kept.place : Math.max(0, PLACES.findIndex(p => p.n.toLowerCase().replace(' ', '-') === w)), p = PLACES[i] || PLACES[0]; F.place = PLACES.indexOf(p); if (kept?.at && walk.floor(kept.at[0], kept.at[1]) !== null) stand(...kept.at); else stand(p.x, p.z, p.yaw, p.pitch);
   if (MEM >= 8) real = makeReal({ renderer, home, size: HAND ? 384 : 512 }); controls(); here(true); bar(1); drawn = last = performance.now(); step(.001, last); render(); document.body.classList.remove('busy'); $('load').classList.add('gone'); setTimeout(() => { $('load').hidden = true; }, 600); renderer.setAnimationLoop(tick); window.READY = YARD; track('open-' + YARD);
 } catch (e) { fail('It did not load. Check the connection and try again.', e); }
-window.WALK3D = { scene, F, PLACES, jump, get home() { return home; }, get grab() { return grab; }, get walk() { return walk; }, renderer, keys };
+window.WALK3D = { scene, F, PLACES, jump, COL, map, colour, get cam() { return cam; }, what: (x, y) => { const q = over({ clientX: x, clientY: y }); return q?.s?.id || q?.name || ''; }, get home() { return home; }, get grab() { return grab; }, get walk() { return walk; }, renderer, keys };
 // what the owner's note button (notes.js) needs to know; it shows only where he is signed in
-window.NOTE = { page: '3d', now: () => ({ place: PLACES[F.place].n, spot: { x: +F.x.toFixed(2), z: +F.z.toFixed(2), yaw: +F.yaw.toFixed(2), pitch: +F.pitch.toFixed(2), yard: YARD, stone: document.querySelector('#stone [aria-pressed=true]')?.dataset.v, kitchen: document.querySelector('#front [aria-pressed=true]')?.dataset.v, look: F.look, ms: Math.round(F.ms), ratio: +F.ratio.toFixed(2), light: F.light } }), shot: () => { render(); return renderer.domElement; }, go: s => { if (s.yard !== YARD) return swap(s.yard); if (walk.floor(s.x, s.z) !== null) { stand(s.x, s.z, s.yaw, s.pitch); here(true); F.idle = 0; } } };
+window.NOTE = { page: '3d', now: () => ({ place: (F.area === 'in' && room(F.x, F.z)) || PLACES[F.place].n, spot: { x: +F.x.toFixed(2), z: +F.z.toFixed(2), yaw: +F.yaw.toFixed(2), pitch: +F.pitch.toFixed(2), yard: YARD, stone: COL.stone, kitchen: COL.kitchen, look: F.look, ms: Math.round(F.ms), ratio: +F.ratio.toFixed(2), light: F.light } }), shot: () => { render(); return renderer.domElement; }, go: s => { if (s.yard !== YARD) return swap(s.yard); if (walk.floor(s.x, s.z) !== null) { stand(s.x, s.z, s.yaw, s.pitch); here(true); F.idle = 0; } } };
 import('./notes.js');

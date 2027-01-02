@@ -88,7 +88,7 @@ export class Grab {
   click(q, h) {
     if (q?.menu) { if (q.i >= 0) this.menu.items[q.i].f(h); return true; }
     if (this.mode === 'move' || this.mode === 'rotate') { this.close(); return true; }
-    const was = this.mode ? this.cur : null; if (was) this.close(); if (q?.x) { q.x.click(q); return true; } if (q?.s && q.s !== was && !(was && q.s.low)) this.pick(q.s); return !!(was || q?.s);
+    const was = this.mode ? this.cur : null; if (was && q?.s === was && was.looks && !was.empty) { this.next(); return true; } if (was) this.close(); if (q?.x) { q.x.click(q); return true; } if (q?.s && q.s !== was && !(was && q.s.low)) { this.pick(q.s); if (q.s.looks && !q.s.empty && !q.s.busy) this.next(); } return !!(was || q?.s);
   }
   // every frame, before the picture. eye: where the person looks from, in the house
   show(eye, fade = 1) { this.eye.copy(eye); const L = this.house.living, now = !!L.now; if (now !== !!this.lived) { this.lived = now; for (const s of this.spots) if (s.live) s.wake(now); if (!now && this.cur.live) { this.hold = null; this.close(); this.cur = this.spots[0]; } } const m = this.menu, s = this.cur; m.mesh.visible = m.open && !this.hold && fade > .02; m.mat.opacity = fade; if (m.open && (this.mode !== 'menu' || m.at.distanceTo(eye) > .35)) m.place(eye, s.p, s.p.y + s.size.y); for (const q of this.spots) q.mark.visible = q.empty && fade > .5 && (this.near === q || this.mode === 'menu' && s === q); }

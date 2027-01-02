@@ -3,7 +3,7 @@ import { See, runs } from './see.js';
 import * as THREE from '../lib/three.module.min.js';
 import { loadGarden, soft } from './garden.js';
 import { makeRoof } from './roof.js';
-const K = 8, ALL = /^(swap_|living|doors|near|p_|cards)/, D = f => (ALL.test(f) ? 'house3d/all/' : `house3d/${document.body.dataset.yard}/`) + f, RUG = { a: ['in'], m: 1, g: 'near_g_cloth.webp', gm: .5, gs: 1.6 };
+const K = 8, ALL = /^(swap_|living|doors|near|p_|q_|cards)/, D = f => (ALL.test(f) ? 'house3d/all/' : `house3d/${document.body.dataset.yard}/`) + f, RUG = { a: ['in'], m: 1, g: 'near_g_cloth.webp', gm: .5, gs: 1.6 };
 // drawing styles: the same model and the same baked light, another hand
 export const STYLES = [{ id: 'real', n: 'Real', k: 0 }, { id: 'story', n: 'Storybook', k: 2 }];   // k = STYLE in the shaders; 1 and 3 (comic, ink) are no longer offered (2026-12-23)
 const VS = `attribute vec2 luv; attribute vec4 col, litA, nor; centroid varying vec4 vN; varying vec3 vP, vE; centroid varying vec3 vA; varying vec2 vU; centroid varying vec2 vL; centroid varying vec4 vC;
@@ -66,7 +66,7 @@ void main(){ vec3 c=vC.rgb*vC.rgb;
  { vec2 g=vP.xz; float a=ns(g*3.)*.6+ns(g*17.)*.4, f=1.-smoothstep(1.5,5.,length(vP-vE)); c*=.80+.26*a+f*.13*(sin(g.y*520.)*.6+sin(g.x*260.+ns(g*40.)*3.)*.4); }
 #endif
 #if GROUND==1
- { vec2 g=vP.xz; float a=ns(g*.22)*.5+ns(g*1.3)*.3+ns(g*6.)*.2; c=mix(vec3(dot(c,vec3(.3,.55,.15))),c,.8)*mix(vec3(.30,.50,.34),vec3(.70,.86,.56),smoothstep(.2,.85,a)); }
+ { vec2 g=vP.xz; float a=ns(g*.22)*.5+ns(g*1.3)*.3+ns(g*6.)*.2; c*=mix(vec3(.72,.78,.70),vec3(1.22,1.16,1.10),smoothstep(.2,.8,a)); }
 #elif GROUND==2
  { vec2 g=vP.xz; float a=ns(g*.021)*.5+ns(g*.09)*.3+ns(g*.5)*.2, b=dot(c,vec3(.3,.55,.15)); c=mix(vec3(.055,.095,.030),vec3(.23,.26,.105),smoothstep(.3,.72,a))*(.7+1.6*b); }
 #endif
@@ -78,7 +78,7 @@ void main(){ vec3 c=vC.rgb*vC.rgb;
 #if LEAF==1
  l=l*.8+vec3(.62,.78,.22);
 #endif
- vec3 v=vP-vE; float d=length(v); v/=d; vec3 n=normalize(vN.xyz+vec3(0.,1e-5,0.)); l*=1.+uIn*.75; float lum=dot(l,vec3(.3,.55,.15)), hol=1., shine=1.; // eyes get used to the room
+ vec3 v=vP-vE; float d=length(v); v/=d; vec3 n=normalize(vN.xyz+vec3(0.,1e-5,0.)); l*=.80+uIn*.95; float lum=dot(l,vec3(.3,.55,.15)), hol=1., shine=1.; // eyes get used to the room
 #ifdef FINE
  { // relief and grain: only close by, and only while the light says something about direction
   #ifdef TEX
@@ -189,12 +189,12 @@ async function tex(f, srgb) { const t = await again(i => tl.loadAsync(D(f) + (i 
 export async function loadFather(note = () => {}) {
   const U = { uFade: { value: 1 }, uPlain: { value: 0 }, uIn: { value: 0 }, uTime: { value: 0 }, lmA: { value: null } };
   const [[J, bin], near] = await Promise.all([house('scene'), get('near.json', 'json')]), FLAT = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1); FLAT.needsUpdate = true; note('Loading surfaces');
-  const T = {}; await Promise.all([...new Set(J.groups.map(g => g.tex).filter(Boolean))].map(async f => { T[f] = await tex(f, true); })); U.lmA.value = await tex('lmA.webp');
+  const NEW = {}; for (const g of J.groups) if (g.k) NEW[g.src] = g; const T = {}; await Promise.all([...new Set(J.groups.map(g => g.tex).filter(Boolean))].map(async f => { T[f] = await tex(f, true); })); U.lmA.value = await tex('lmA.webp');
   const root = new THREE.Group(), parts = [], item = new THREE.Group(), GI = { uGlow: { value: 0 }, uTint: { value: new THREE.Color(1, 1, 1) } }; root.U = U; root.item = item; root.itemU = GI; root.add(item);
   // one piece of the model; own: the pictures of the room set it belongs to
   const piece = (g, bin, own, gi = GI, into = item) => {
     const geo = new THREE.BufferGeometry(), n = g.verts, a = (A, o, c, norm) => new THREE.BufferAttribute(new A(bin, o, n * c), c, norm), lm = g.light === 'lm';
-    geo.setAttribute('position', a(Float32Array, g.pos, 3)); if (g.tex) geo.setAttribute('uv', a(Float32Array, g.uv, 2)); if (lm) geo.setAttribute('luv', a(Uint16Array, g.luv, 2, true)); geo.setAttribute('col', a(Uint8Array, g.col, 4, true));
+    geo.setAttribute('position', a(Float32Array, g.pos, 3)); if (NEW[g.src]) { g.tex = NEW[g.src].tex; g.k = NEW[g.src].k; } if (g.tex) { const u = a(Float32Array, g.uv, 2); if (g.k) u.array = u.array.map((v, i) => v * g.k[i & 1]); geo.setAttribute('uv', u); } if (lm) geo.setAttribute('luv', a(Uint16Array, g.luv, 2, true)); geo.setAttribute('col', a(Uint8Array, g.col, 4, true));
     if (!lm) geo.setAttribute('litA', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(new Uint8Array(bin, g.lit, n * 8), 8), 4, 0, true));
     geo.setAttribute('nor', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(new Int8Array(bin, g.lit, n * 8), 8), 4, 4, true));
     geo.setIndex(new THREE.BufferAttribute(g.wide ? new Uint32Array(bin, g.idx, g.tris * 3) : new Uint16Array(bin, g.idx, g.tris * 3), 1)); geo.computeBoundingSphere();
@@ -225,7 +225,7 @@ export async function loadFather(note = () => {}) {
   const garden = await loadGarden({ get, tex, U, SKYF, OUT }); root.add(garden); root.garden = garden; const roof = makeRoof({ U, SKYF, OUT }); root.add(roof); root.roof = roof;
   // one set of materials per style, made the first time it is used and kept
   const all = [...parts, sky, ...garden.all, ...roof.all], made = new Map(all.map(o => [o, { [o.userData.ink ? 1 : 0]: o.material }])); root.style = 0; let where = 'in', ex = 5, ez = -2;
-  let green; root.fronts = v => { for (const o of all) { const g = o.userData; if (g.src !== 'in_lacquer') continue; if (!green) { green = new THREE.DataTexture(new Uint8Array([135, 154, 128, 255]), 1, 1); green.colorSpace = THREE.SRGBColorSpace; green.needsUpdate = true; } for (const m of [o.material, ...Object.values(made.get(o) || {})]) if (m.uniforms?.map) m.uniforms.map.value = v === 'green' ? green : T[g.tex]; } };
+  const FRONT = { green: [135, 154, 128], blue: [66, 86, 104], sand: [203, 188, 164] }; root.fronts = v => { if (Array.isArray(FRONT[v])) { const q = new THREE.DataTexture(new Uint8Array([...FRONT[v], 255]), 1, 1); q.colorSpace = THREE.SRGBColorSpace; q.needsUpdate = true; FRONT[v] = q; } for (const o of all) { const g = o.userData; if (g.src !== 'in_lacquer') continue; for (const m of [o.material, ...Object.values(made.get(o) || {})]) if (m.uniforms?.map) m.uniforms.map.value = FRONT[v] || T[g.tex]; } };
   const STONE = { 1: null }; let stone = '1'; root.stone = async v => { stone = v; for (const o of all) { const g = o.userData; if (g.src !== 'wall_ystone') continue; const M = [o.material, ...Object.values(made.get(o) || {})]; STONE[1] ||= T[g.tex]; STONE[v] ||= await tex(`stone${v}.webp`, true); if (stone !== v) return; for (const m of M) if (m.uniforms?.map) m.uniforms.map.value = STONE[v]; } };
   root.setStyle = i => { root.style = i; for (const o of all) { if (o.userData.ink && !i) continue; const M = made.get(o); if (!M[i]) { const a = Object.values(M)[0], m = M[i] = a.clone(); m.uniforms = a.uniforms; m.defines = { ...a.defines, STYLE: STYLES[i].k }; } o.material = M[i]; } root.near(where); };
   root.near = (area, x = ex, z = ez, y = 1.6) => { where = area; ex = x; ez = z; roof.look(area !== 'in', x, y, z); garden.look(x, z, area || 'in'); for (const p of parts) { const [v, a] = p.userData.state.split('.'); if (p.userData.some) p.geometry.instanceCount = Math.round(p.userData.some * (area === 'in' ? .4 : .6)); p.visible = (!p.userData.ink || root.style > 0) && (!a || (v === 'hi') === (a === area && (a === 'in' || root.full))); }
