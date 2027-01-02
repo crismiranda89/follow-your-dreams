@@ -53,7 +53,7 @@ if(g){const mk=(t,s)=>{const x=g.createShader(t);g.shaderSource(x,s);g.compileSh
 const plate=getComputedStyle(L).backgroundImage.slice(5,-2);
 Promise.all([pic('f',B+'film/'+name+'.jpg').then(i=>S.poster=i),pic('b',plate),tall?pic('m',B+(name==='house'?'img/wing-map-house.png':'img/wing-map.png')):0]).then(()=>{ok=!!g;had=true});
 /* the menu while the page loads (owner, 2 Jan 2027: number 2 of three). Every screen is a small page: drawn in lines, then filled from the top as its own files arrive. A finished one opens at once;
-   one that is not ready goes first and opens by itself. When all are ready the button shows, and a tap anywhere starts from the beginning: the pages fly into the menu, which closes over them */
+   one that is not ready goes first and opens by itself. When all are ready the button shows, and a tap anywhere starts from the beginning: the pages go into the menu button */
 // the first words in Portuguese do not wait for the page code
 if(R.classList.contains('ptw')){const p=L.querySelector(':scope>p');p.textContent='A carregar a sua experiência';p.classList.add('on')}
 const M=(()=>{const menu=document.getElementById('menu');if(!tall||!menu||!g)return null;
@@ -89,21 +89,10 @@ return{busy:()=>busy,share:()=>T.reduce((a,o)=>a+o.got/o.n,0)/T.length,ready:()=
   const cap=home?(S.can?1:Math.min(.985,.3+.7*S.p)):!S.to?.5:o.got>=o.n?1:o.pic?.5+.45*o.got/o.n:.5;o.p=Math.min(cap,o.p+dt/(want===o?.4:.8));const a=x01(o.p/(home?.24:.5)),r=soft(x01(home?(o.p-.3)/.7:(o.p-.5)/.5));
   o.L.forEach((e,i)=>{const x=x01(a*o.L.length-i);e.style.opacity=x>0?1:0;e.style.strokeDashoffset=1-soft(x)});o.b.style.setProperty('--r',(r*100).toFixed(1)+'%');o.b.style.setProperty('--g',r>0&&r<1?1:0);
   if(o.p>=1){o.ok=1;o.b.classList.remove('want');o.b.classList.add('ok');o.b.removeAttribute('aria-disabled');if(want===o)setTimeout(()=>jump(o),260)}}},
- // every screen collapses into its name; the names become the names of the menu, each slots into its own line; then the menu closes the way it always does
- stow(){busy=true;return new Promise(done=>{const sheet=menu.querySelector('.sheet'),X=sheet.offsetLeft,Y=sheet.offsetTop,end=Y+sheet.offsetHeight-6,q=menu.querySelectorAll('.ex a'),GAP=30,FLY=480;let left=T.length+2;
-  const ends=(e,to)=>{to.classList.add('in');e.remove();if(--left)return;setTimeout(()=>{done();G.remove();S.menu?S.menu(false):R.classList.remove('menu');document.getElementById('burger')?.animate([{transform:'none'},{transform:'scale(1.22)',offset:.45},{transform:'none'}],{duration:420,delay:150,easing:'ease-in-out'});setTimeout(()=>{R.classList.remove('stow');menu.querySelectorAll('.in').forEach(e=>e.classList.remove('in'))},300)},340)};
-  // the names, written like in the menu and made as small as they are under the screens
-  const word=(t,to)=>{const g=document.createRange(),c=getComputedStyle(to),e=document.createElement('em');g.selectNodeContents(t);e.textContent=t.textContent;e.style.cssText=`font-size:${c.fontSize};font-weight:${c.fontWeight};letter-spacing:${c.letterSpacing};color:${c.color}`;return{e,to,t:g.getBoundingClientRect(),x:X+to.offsetLeft+parseFloat(c.paddingLeft),y:Y+to.offsetTop+to.offsetHeight/2}},
-   fly=({e,t,x,y},delay,mid)=>{const w=e.offsetWidth,h=e.offsetHeight;if(mid)x+=mid/2-w/2;return e.animate([{transform:`translate(${t.left}px,${t.top+t.height/2-h/2}px) scale(${t.width/w})`},{transform:`translate(${x}px,${y-h/2}px)`}],{duration:FLY,delay,easing:'cubic-bezier(.5,0,.24,1)',fill:'both'})},
-   gone=(e,delay)=>e.animate([{opacity:1},{opacity:0}],{duration:FLY*.8,delay,fill:'both'}), // on a very short phone the last lines are below the edge of the menu
-   N=T.map(o=>({s:o.s,...word(o.b.querySelector('span'),o.row)}));
-  const P=[...G.querySelectorAll('.more a')].map((a,i)=>({a,r:a.getBoundingClientRect(),...word(a,q[i])}));
-  document.body.append(G);G.classList.add('fly');[...N,...P].forEach(n=>G.append(n.e));R.classList.add('stow');setTimeout(()=>S.menu?S.menu(true):R.classList.add('menu'),210);
-  N.forEach((n,i)=>{const{s,e,y,to}=n,d=i*GAP;
-   s.animate([{transform:'none',opacity:1},{transform:'scale(1.035)',opacity:1,offset:.2,easing:'cubic-bezier(.6,0,.7,.3)'},{opacity:1,offset:.72},{transform:'scale(.06)',opacity:0}],{duration:330,delay:d*.45,easing:'ease-out',fill:'both'});
-   fly(n,210+d).onfinish=()=>ends(e,to);if(y>end)gone(e,210+d)});
-  // 3D and VR are buttons here and there: they only change place and size
-  P.forEach((n,i)=>{const{a,to,r,e}=n;n.x-=parseFloat(getComputedStyle(to).paddingLeft);const d=210+(T.length+i)*GAP;fly(n,d,to.offsetWidth);if(n.y>end){gone(e,d);gone(a,d)}a.animate([{},{transform:`translate(${X+to.offsetLeft+to.offsetWidth/2-r.left-r.width/2}px,${Y+to.offsetTop+to.offsetHeight/2-r.top-r.height/2}px) scale(${to.offsetWidth/r.width},${to.offsetHeight/r.height})`,borderRadius:'40px'}],{duration:FLY,delay:d,easing:'cubic-bezier(.5,0,.24,1)',fill:'both'}).onfinish=()=>{e.remove();ends(a,to)}})})}}})();
+ // all the screens together go into the menu button
+ stow(){busy=true;return new Promise(done=>{const u=document.getElementById('burger'),r=G.getBoundingClientRect(),q=u.getBoundingClientRect(),k=22/r.width,x=q.left+q.width/2-r.left-r.width*k/2,y=q.top+q.height/2-r.top-r.height*k/2,d=640;G.classList.add('fly');R.classList.add('docked');
+  u.animate([{opacity:0},{opacity:0,offset:.3},{opacity:1}],{duration:d*.75,fill:'backwards'});
+  G.animate([{transform:'none',opacity:1},{opacity:1,offset:.82},{transform:`translate(${x}px,${y}px) scale(${k})`,opacity:0}],{duration:d,easing:'cubic-bezier(.6,0,.3,1)',fill:'both'}).onfinish=()=>{G.remove();u.animate([{transform:'none'},{transform:'scale(1.16)',offset:.4},{transform:'none'}],{duration:320,easing:'ease-in-out'});done()}})}}})();
 /* try: how the start button forms. 1 drawn in lines  2 filled by a light  3 dust from every screen that is ready */
 const TV=RM?2:Math.min(3,+(new URLSearchParams(location.search).get('v')||1)||1),forge=(()=>{if(!M)return null;
 const txt=b.parentNode,word=R.classList.contains('ptw')?'Começar':b.textContent,F=document.createElement(TV===3?'canvas':'div'),x01=x=>Math.min(1,Math.max(0,x)),soft=x=>x*x*(3-2*x);F.id='forge';F.className='f'+TV;F.setAttribute('aria-hidden','true');
@@ -126,15 +115,14 @@ return{step(p,dt,now){if(!on&&!(on=make()))return;
   if(TV===1){const a=x01(p/.86),z=x01((p-.25)/.7);for(const i of[0,1]){const e=A[i+1];e.style.strokeDasharray=1;e.style.strokeDashoffset=1-a;const n=e.getTotalLength()*a,c=e.getPointAtLength(n);A[i+4].setAttribute('cx',c.x);A[i+4].setAttribute('cy',c.y);A[i+4].style.opacity=a>0&&a<1?1:0}A[3].style.clipPath=`inset(-9px ${(100-100*soft(z)).toFixed(1)}% -9px 0)`;A[0].setAttribute('opacity',(.1*a).toFixed(3))}
   if(TV===2){A[0].style.clipPath=`inset(0 ${(100-p*100).toFixed(2)}% 0 0)`;A[1].style.transform=`translateX(${(p*w).toFixed(1)}px)`;A[1].style.opacity=p>.005&&p<.995?1:0;A[2].style.opacity=.35+.65*p}
   if(TV===3){const a=[...document.querySelectorAll('#mini button')].filter(e=>e.dataset.k!=='m_home');a.forEach((e,i)=>{const full=e.classList.contains('ok'),n=full?2:e.querySelector('path:last-of-type').style.opacity==='1'?1:0;if((e.forged||0)>=n)return;e.forged=n;const r=e.firstChild.getBoundingClientRect();for(const q of P)if(q.g===i&&q.t<0&&(full||q.e)){q.t=now;q.sx=r.left+r.width*Math.random();q.sy=r.bottom-6-Math.random()*r.height*.3}});dust(now)}},
- pop(){if(!on)return;const r={left:b.offsetLeft+'px',top:b.offsetTop+'px',width:w+'px',height:h+'px'},u=document.createElement('div');u.id='pulse';Object.assign(u.style,r);txt.append(u);b.style.transition='none';if(RM){F.remove();u.remove();return}
-  u.animate([{opacity:.9,transform:'none'},{opacity:0,transform:`scale(${1+44/w},${1+44/h})`}],{duration:700,easing:'cubic-bezier(.1,.7,.3,1)',fill:'both'}).onfinish=()=>u.remove();
+ pop(){if(!on)return;b.style.transition='none';if(RM){F.remove();return}
   if(TV===1)b.animate([{clipPath:`inset(${h*.3}px ${w*.47}px round 27px)`},{clipPath:`inset(0px ${w*.34}px round 27px)`,offset:.3},{clipPath:'inset(0px 0px round 27px)'}],{duration:420,easing:'cubic-bezier(.3,0,.2,1)'});
   if(TV===2)b.animate([{clipPath:'inset(0 0 0 100% round 27px)'},{clipPath:'inset(0 0 0 0% round 27px)'}],{duration:300,easing:'cubic-bezier(.4,0,.2,1)'});
   b.animate([{transform:'scale(.965)'},{transform:'none'}],{duration:520,easing:spring});
   if(TV===3){b.animate([{opacity:0},{opacity:1}],{duration:160});bang=performance.now()/1000;const go=()=>{if(dust(performance.now()/1000)&&performance.now()/1000-bang<1)requestAnimationFrame(go);else F.remove()};go()}else setTimeout(()=>F.remove(),500)}}})();
 /* everything is here: the screens collapse by themselves and the fog opens on the first picture; the film waits for a tap */
 let clear,stowed;const seen=Promise.all([new Promise(r=>clear=r),new Promise(r=>stowed=r)]).then(()=>{R.classList.add('seen')});
-const peek=()=>{if(!M||S.begun||S.peek||M.busy())return;S.rest=true;R.classList.add('rest');if(RM)stowed();else M.stow().then(stowed);const t=performance.now(),go=()=>{if(S.begun)return;if(S.live&&(Math.abs(am)<.03||RM)&&performance.now()-t>380||performance.now()-t>1200){S.peek=true;R.classList.add('peek')}else requestAnimationFrame(go)};go()};
+const peek=()=>{if(!M||S.begun||S.peek||M.busy())return;S.rest=true;R.classList.add('rest');let away=RM;if(RM)stowed();else M.stow().then(()=>{away=true;stowed()});const t=performance.now(),go=()=>{if(S.begun)return;if(away&&(S.live&&(Math.abs(am)<.03||RM)||performance.now()-t>1600)){S.peek=true;R.classList.add('peek')}else requestAnimationFrame(go)};go()};
 /* the menu works before the film: another screen goes straight there, "start" starts */
 if(M){document.getElementById('menu').addEventListener('click',e=>{const k=e.target.closest('[data-go]')?.dataset.go;if(!k||S.begun)return;e.stopPropagation();S.menu(false);if(k==='m_home')return begin();begin(true);S.to(k)},true);
  const sw=document.createElement('div');sw.id='sw';for(const n of[1,2,3]){const a=document.createElement('a'),u=new URL(location.href);u.searchParams.set('v',n);a.href=u.href;a.textContent=n;a.ariaLabel='Test '+n;if(n===TV)a.setAttribute('aria-current','true');a.addEventListener('click',e=>e.stopPropagation());sw.append(a)}L.append(sw)}
@@ -147,7 +135,7 @@ function draw(ms){if(S.gone||S.clear)return;requestAnimationFrame(draw);const dt
  if(!ok)return;const w=c.clientWidth,h=c.clientHeight,D=Math.min(devicePixelRatio||1,tall?2.7:1.25);if(c.width!==Math.round(w*D)||c.height!==Math.round(h*D)){c.width=Math.round(w*D);c.height=Math.round(h*D);g.viewport(0,0,c.width,c.height)}
  const va=tall?9/16:16/9,ca=w/h;let kx=1,ky=1,oy=0;if(ca>va){ky=va/ca;oy=.5*(1-ky)*.55}else kx=ca/va;const bd=name==='house'?[.5296,.4031]:[.5259,.4023],q=tall?[(bd[0]-.5)/kx+.5,(bd[1]-.5-oy)/ky+.5]:[.63,.43];
  // wings at rest = the angle in the film, so the tap can hand over without a jump
- am+=((S.begun||S.rest||RM?0:1)-am)*(1-Math.exp(-dt*(S.begun||S.rest?14:1.6)));ph+=dt*(3.1+1.1*Math.sin(t*.7));const fl=am*(.16+.62*Math.sin(ph)-.10*Math.cos(2*ph));
+ am+=((S.begun||S.tapped||S.rest||RM?0:1)-am)*(1-Math.exp(-dt*(S.begun||S.tapped||S.rest?14:1.6)));ph+=dt*(3.1+1.1*Math.sin(t*.7));const fl=am*(.16+.62*Math.sin(ph)-.10*Math.cos(2*ph));
  g.uniform1i(U.f,T.f);g.uniform1i(U.b,T.b);g.uniform1i(U.m,T.m??T.b);g.uniform2f(U.k,kx,ky);g.uniform2f(U.o,0,oy);g.uniform2f(U.ce,q[0],q[1]);g.uniform2f(U.bd,bd[0],bd[1]);g.uniform4f(U.bx,.37037,.328125,.324074,.161458);
  for(const[k,x]of[['g',S.p],['r',S.shown||S.peek?Math.max(.0001,ease(r)):0],['fl',fl],['hm',T.m!=null?1:0],['as',ca],['va',va]])g.uniform1f(U[k],x);
  g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);g.drawArrays(g.TRIANGLE_STRIP,0,4)}
