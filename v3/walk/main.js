@@ -36,7 +36,7 @@ const jump = i => { if (grab?.on) grab.close(); next = () => { const p = PLACES[
 // the other backyard: another set of light and ground, so the page opens again where you stand, with the last picture under the loading line
 function swap(yard, to) {      // to: a spot of a note, instead of where you stand
   if (yard === YARD) return; track('yard-' + yard); const c = document.createElement('canvas'), k = 360 / renderer.domElement.width; c.width = 360; c.height = Math.round(renderer.domElement.height * k); render(); c.getContext('2d').drawImage(renderer.domElement, 0, 0, c.width, c.height);
-  const out = F.area === 'pool'; try { sessionStorage.setItem(KEEP, JSON.stringify({ at: to ? [to.x, to.z, to.yaw, to.pitch] : out ? null : [F.x, F.z, F.yaw, F.pitch], place: out ? PLACES.length - 2 : F.place, pic: c.toDataURL('image/jpeg', .7), lie: HAND && bar.on, long })); } catch { } const q = new URLSearchParams(location.search); q.set('yard', yard); q.set('lang', document.documentElement.lang); bar.away(() => location.replace(location.pathname + '?' + q));
+  const out = F.area === 'pool'; try { sessionStorage.setItem(KEEP, JSON.stringify({ at: to ? [to.x, to.z, to.yaw, to.pitch] : out ? null : [F.x, F.z, F.yaw, F.pitch], place: out ? PLACES.length - 2 : F.place, pic: c.toDataURL('image/jpeg', .7), lie: HAND && bar.on, long })); } catch { } const q = new URLSearchParams(location.search); q.set('yard', yard); q.set('lang', document.documentElement.lang); if (window.VISIT) q.set('s', window.VISIT); if (window.FROM) q.set('from', window.FROM); bar.away(() => location.replace(location.pathname + '?' + q));
 }
 
 // how to get about, shown with a thumb (first.js): on the first visit, until he has used both circles, and when he asks for it in the menu
