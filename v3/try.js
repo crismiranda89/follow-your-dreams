@@ -12,7 +12,7 @@ const t0=performance.now();let want=null,left=false;
 // the opening is ready only when the film is really here and the time of this test is over
 {let rq=ST.q,ra=ST.app;const sim=()=>cl((performance.now()-t0)/1000/T);Object.defineProperty(ST,'q',{configurable:true,get:()=>sim()>=1?rq:Math.min(rq,.02+sim()*.96),set:v=>rq=Math.max(rq,v)});Object.defineProperty(ST,'app',{configurable:true,get:()=>ra&&sim()>=1,set:v=>ra=v})}
 // small pictures of the screens: a screen is ready only when its picture is here
-const pic={};for(const k of K){const i=new Image;i.decoding='async';i.src=`v3/try/${LA}/${k}.webp`;i.decode?.().then(()=>pic[k]=i,()=>pic[k]=i)}
+const pic={};for(const k of K){const i=new Image;i.decoding='async';i.fetchPriority='high';i.src=`v3/try/${LA}/${k}.webp`;i.decode?.().then(()=>pic[k]=i,()=>pic[k]=i)}
 const name=k=>$(`#menu [data-go="${k}"]`).textContent;
 const css=document.createElement('style');document.head.append(css);
 
