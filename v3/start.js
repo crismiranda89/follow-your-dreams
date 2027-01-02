@@ -26,7 +26,7 @@ S.full=()=>{if(S.all)return true;const b=v.buffered,d=v.duration;return d>0&&b.l
 const pieces=()=>new Promise((done,no)=>{const M=new MediaSource,q=[];let sb,end=false,out=false;const u=URL.createObjectURL(M),next=()=>{if(sb.updating||M.readyState!=='open')return;if(q.length)sb.appendBuffer(q.shift());else if(end)M.endOfStream()};
  const bad=e=>{if(out)return;out=true;no(e)};v.addEventListener('error',bad,{once:true});
  M.addEventListener('sourceopen',async()=>{try{URL.revokeObjectURL(u);sb=M.addSourceBuffer(`video/mp4; codecs="${CODEC}"`);sb.addEventListener('updateend',next);sb.addEventListener('error',bad);
-  const t0=performance.now(),r=await fetch(B+'film/'+name+(av1?'.av1':'')+'.part.mp4');if(!r.ok)throw r.status;const n=+r.headers.get('content-length')||12e6,rd=r.body.getReader();let got=0,ok=false;const log=[[t0,0]],speed=()=>{while(log.length>2&&log[1][0]<beat-2000)log.shift();const[a,g]=log[0];return Math.max(got/n/((beat-t0)/1000),beat-a>1500?(got-g)/n/((beat-a)/1000):0)};
+  const t0=performance.now(),r=await fetch(B+'film/'+name+(av1?'.av1':'')+'.part.mp4',{priority:M?'low':'auto'});if(!r.ok)throw r.status;const n=+r.headers.get('content-length')||12e6,rd=r.body.getReader();let got=0,ok=false;const log=[[t0,0]],speed=()=>{while(log.length>2&&log[1][0]<beat-2000)log.shift();const[a,g]=log[0];return Math.max(got/n/((beat-t0)/1000),beat-a>1500?(got-g)/n/((beat-a)/1000):0)};
   for(;;){const{done:z,value}=await rd.read();if(z)break;if(out&&!ok)return;q.push(value);next();got+=value.length;beat=performance.now();log.push([beat,got]);if(!ok&&enough(got/n,speed(),28)&&v.readyState>2){ok=out=true;S.q=1;done()}}
   end=true;S.all=true;next();if(!ok){const w=()=>v.readyState>2?(out=true,S.q=1,done()):out||setTimeout(w,60);w()}}catch(e){if(S.q<1)bad(e);else console.error(e)}},{once:true});v.src=u;v.load()});
 /* iPhones have no such player: there the browser streams the file itself. Not yet seen on a real iPhone (owner 2026-12-31: on for everybody). Nothing in 6 s: the whole film first; buffer no longer growing for 3 s: start, the rest comes while it plays */
@@ -52,9 +52,51 @@ if(g){const mk=(t,s)=>{const x=g.createShader(t);g.shaderSource(x,s);g.compileSh
  g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),g.STATIC_DRAW);const a=g.getAttribLocation(P,'a');g.enableVertexAttribArray(a);g.vertexAttribPointer(a,2,g.FLOAT,false,0,0);for(const k of['f','b','m','k','o','ce','bd','bx','g','r','fl','hm','as','va'])U[k]=g.getUniformLocation(P,k)}
 const plate=getComputedStyle(L).backgroundImage.slice(5,-2);
 Promise.all([pic('f',B+'film/'+name+'.jpg').then(i=>S.poster=i),pic('b',plate),tall?pic('m',B+(name==='house'?'img/wing-map-house.png':'img/wing-map.png')):0]).then(()=>{ok=!!g;had=true});
+/* the menu while the page loads (owner, 2 Jan 2027: number 2 of three). Every screen is a small page: drawn in lines, then filled from the top as its own files arrive. A finished one opens at once;
+   one that is not ready goes first and opens by itself. When all are ready the button shows, and a tap anywhere starts from the beginning: the pages fly into the menu, which closes over them */
+const M=(()=>{const menu=document.getElementById('menu');if(!tall||!menu||!g)return null;
+const F=n=>B+'film/'+n+'.jpg',lang=R.classList.contains('ptw')?'pt':'en',
+// what each screen needs before it can show itself in full quality; the later films come when somebody gets there
+N={m_home:[],m_kit:[F('kitchen')],m_room:[F('bedroom')+'?v=3'],m_map:[B+'data/map.json?v=2',B+'img/escape-up.jpg'],m_gar:[F('garden-up')],m_pool:[F('pool-door-up')+'?v=3'],m_plan:[B+'plans/plan.svg'],m_pay:[],m_site:[F('site-foundation')],m_own:[B+'own/kitchen-green.jpg',B+'own/plus-closet.jpg'],contact:[F('end')]},
+// the lines every page is drawn with, in an 84 x 134 box
+D={m_home:['M14 20H70','M8 32H76','M4 62L42 48L80 62','M42 96C34 80 26 82 28 92C30 102 38 102 42 96C46 102 54 102 56 92C58 82 50 80 42 96','M8 116H44'],
+ m_kit:['M8 20H76V44H8Z','M30 20V44M54 20V44','M4 74H80','M8 74V108H76V74','M30 74V108M54 74V108','M42 66V56H50'],
+ m_room:['M20 14H64V58H20Z','M42 14V58','M10 104V80H74V104','M14 80V70H38V80M46 80V70H70V80','M10 92H74'],
+ m_map:['M4 24C20 34 30 14 46 26S70 30 80 18','M6 60C24 50 36 70 54 58S74 64 80 54','M40 22C34 44 48 52 42 78','M42 78L62 66L76 50','M42 92C34 82 36 74 42 74S50 82 42 92Z'],
+ m_gar:['M8 18H56','M42 92V62','M42 66C22 70 20 48 32 46C32 32 54 32 54 46C66 50 62 70 42 66','M4 92H80','M12 92L24 100H36L48 110H62','M14 120H70'],
+ m_pool:['M8 18H60','M6 62L30 48H78L66 74Z','M18 64C26 60 32 68 40 64S54 60 62 64','M26 56C32 53 38 59 46 56S60 53 66 56','M4 92H80','M14 120H70'],
+ m_plan:['M24 16H62V112H24Z','M24 44H62','M24 72H62','M44 44V112','M44 92H62','M30 16V8H54V16'],
+ m_pay:['M8 18H56','M8 34H48','M8 48H22V58H8Z','M8 70H22V80H8Z','M8 92H76V102H8Z','M8 118H76'],
+ m_site:['M10 10H74V78H10Z','M18 66L40 26M30 70L54 28M44 72L68 32','M20 48L66 58','M10 90H52','M10 102H70','M10 118H74'],
+ m_own:['M8 16H58','M8 28H66V64H8Z','M14 56H34','M8 76H66V112H8Z','M14 104H34','M74 28H80M74 64H80M74 76H80M74 112H80'],
+ contact:['M8 16H52','M8 28H40','M8 42H50V54H8Z','M8 66H70M8 76H70','M30 84H56V108H30Z','M12 118H72']},
+G=document.createElement('div'),T=[],by={},keep=[],stop=e=>e.stopPropagation(),x01=x=>Math.min(1,Math.max(0,x)),soft=x=>x*x*(3-2*x);G.id='mini';R.classList.add('pages');let want=null,busy=false,asked=false;
+const load=(u,f)=>{if(/\.(json|svg)/.test(u))return fetch(u).then(r=>r.blob()).then(f,f);const i=new Image;i.fetchPriority='high';i.onload=i.onerror=()=>f(i);i.src=u;keep.push(i)};
+Object.keys(N).forEach((k,n)=>{const row=menu.querySelector(`[data-go="${k}"]`),b=document.createElement('button');b.type='button';b.dataset.k=k;b.dataset.via='';b.setAttribute('aria-disabled','true');
+ b.innerHTML=`<div class="s"><svg viewBox="0 0 84 134" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${D[k].map(d=>`<path pathLength="1" d="${d}"/>`).join('')}</svg><i></i><b></b></div><span data-t="${row.dataset.t}">${row.textContent}</span>`;
+ const o={k,b,row,s:b.firstChild,L:[...b.querySelectorAll('path')],n:N[k].length+1,got:0,p:0,at:n*.12,pic:''};T.push(o);by[k]=o;G.append(b);const one=()=>{o.got++;beat=performance.now()};
+ load(`${B}mini/${lang}/${k}.webp?v=1`,i=>{o.pic=i.src;o.s.querySelector('i').style.backgroundImage=`url(${i.src})`;row.style.setProperty('--pg',`url(${i.src})`);one()});o.more=()=>N[k].forEach(u=>load(u,one));
+ b.addEventListener('click',e=>{if(S.can)return;stop(e);window.TRACK?.('early-'+k.replace('m_',''));if(o.ok)return jump(o);want=o;T.forEach(q=>q.b.classList.toggle('want',q===o))})});
+{const m=document.createElement('div');m.className='more';m.innerHTML='<a href="3d.html" data-t="m_3d">3D</a><a href="vr.html" data-t="m_vr">VR</a>';m.querySelectorAll('a').forEach(a=>a.addEventListener('click',stop));G.append(m)}
+L.append(G);
+// straight to one screen: its page grows until it is the screen
+const jump=o=>{if(S.begun||busy)return;busy=true;const r=o.s.getBoundingClientRect(),z=document.createElement('div');z.id='zoom';Object.assign(z.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',backgroundImage:`url(${o.pic})`});document.body.append(z);z.offsetWidth;z.classList.add('big');R.classList.add('jump');begin(true);
+ requestAnimationFrame(()=>setTimeout(()=>{S.to(o.k);L.style.opacity=0;setTimeout(()=>{z.classList.add('out');setTimeout(()=>z.remove(),420)},620)},60))};
+return{busy:()=>busy,share:()=>T.reduce((a,o)=>a+o.got/o.n,0)/T.length,ready:()=>T.every(o=>o.ok||o.k==='m_home'),
+ step(s,dt){if(!asked&&(S.to||performance.now()>4000)){asked=true;T.forEach(o=>o.more())}for(const o of T){if(o.ok)continue;const home=o.k==='m_home';o.at-=dt;if(o.at>0&&want!==o)continue;
+  const cap=home?(S.can?1:Math.min(.985,.3+.7*S.p)):!S.to?.5:o.got>=o.n?1:o.pic?.5+.45*o.got/o.n:.5;o.p=Math.min(cap,o.p+dt/(want===o?.4:.8));const a=x01(o.p/(home?.24:.5)),r=soft(x01(home?(o.p-.3)/.7:(o.p-.5)/.5));
+  o.L.forEach((e,i)=>{const x=x01(a*o.L.length-i);e.style.opacity=x>0?1:0;e.style.strokeDashoffset=1-soft(x)});o.b.style.setProperty('--r',(r*100).toFixed(1)+'%');o.b.style.setProperty('--g',r>0&&r<1?1:0);
+  if(o.p>=1){o.ok=1;o.b.classList.remove('want');o.b.classList.add('ok');o.b.removeAttribute('aria-disabled');if(want===o)setTimeout(()=>jump(o),260)}}},
+ // all pages into the menu, each to its own line, then the menu closes the way it always does
+ stow(){busy=true;return new Promise(done=>{const at=T.map(o=>o.s.getBoundingClientRect()),ex=[...G.querySelectorAll('.more a')],sheet=menu.querySelector('.sheet');document.body.append(G);G.classList.add('fly');R.classList.add('stow');S.menu?S.menu(true):R.classList.add('menu');
+  const cs=getComputedStyle(T[0].row,'::before'),pw=parseFloat(cs.width),ph=parseFloat(cs.height),pl=parseFloat(getComputedStyle(T[0].row).paddingLeft);let left=T.length;
+  ex.forEach((a,i)=>{const r=a.getBoundingClientRect(),q=menu.querySelectorAll('.ex a')[i];a.animate([{},{transform:`translate(${sheet.offsetLeft+q.offsetLeft+q.offsetWidth/2-r.left-r.width/2}px,${sheet.offsetTop+q.offsetTop+q.offsetHeight/2-r.top-r.height/2}px) scale(${q.offsetWidth/r.width},${q.offsetHeight/r.height})`,opacity:.9,offset:.9},{opacity:0,transform:`translate(${sheet.offsetLeft+q.offsetLeft+q.offsetWidth/2-r.left-r.width/2}px,${sheet.offsetTop+q.offsetTop+q.offsetHeight/2-r.top-r.height/2}px) scale(${q.offsetWidth/r.width},${q.offsetHeight/r.height})`}],{duration:620,delay:420,easing:'cubic-bezier(.45,0,.2,1)',fill:'both'})});
+  T.forEach((o,i)=>{const r=at[i],w=o.row,kx=pw/r.width,ky=ph/r.height,dx=sheet.offsetLeft+w.offsetLeft+pl+pw/2-r.left-r.width/2,dy=sheet.offsetTop+w.offsetTop+w.offsetHeight/2-r.top-r.height/2;
+   o.s.animate([{transform:'none'},{transform:'translate(0,-7px) scale(1.05)',offset:.2,easing:'cubic-bezier(.5,0,.3,1)'},{transform:`translate(${dx}px,${dy}px) scale(${kx},${ky})`}],{duration:600,delay:i*46,easing:'ease-out',fill:'both'}).onfinish=()=>{o.s.style.visibility='hidden';w.classList.add('in');if(--left)return;
+    setTimeout(done,120);setTimeout(()=>{S.menu?S.menu(false):R.classList.remove('menu');G.remove();document.getElementById('burger')?.animate([{transform:'none'},{transform:'scale(1.22)',offset:.45},{transform:'none'}],{duration:420,delay:150,easing:'ease-in-out'});setTimeout(()=>{R.classList.remove('stow');T.forEach(q=>q.row.classList.remove('in'))},300)},300)}})})}}})();
 let last=0,t=0,r=0,am=0,ph=0;const ease=x=>x*x*(3-2*x);
 function draw(ms){if(S.gone)return;requestAnimationFrame(draw);const dt=Math.min(.05,(ms-last)/1000||.016);last=ms;if(!RM)t+=dt;
- const to=S.q>=1&&S.app?1:S.q*.96;if(had)S.p=Math.min(to,S.p+dt/1.9);line.style.transform=`scaleX(${S.p})`;
+ const to=S.q>=1&&S.app&&(!M||M.ready())?1:(M?S.q*.65+M.share()*.35:S.q)*.96;if(had)S.p=Math.min(to,S.p+dt/1.9);if(!S.begun)M?.step(ms/1000,dt);line.style.transform=`scaleX(${S.p})`;
  if(!S.can&&(S.p>=1||ms-beat>15000)){S.can=true;L.classList.add('can');b.removeAttribute('aria-disabled');if(S.want)begin()}
  if(S.shown){r=Math.min(1,r+dt/(RM?.4:1.5));if(!S.roll&&(r>.1||!g)){S.roll=true;if(v.src)v.play().catch(()=>{})}if(r>=1){S.gone=true;L.remove();g?.getExtension('WEBGL_lose_context')?.loseContext();return}}
  if(!ok)return;const w=c.clientWidth,h=c.clientHeight,D=Math.min(devicePixelRatio||1,tall?2.7:1.25);if(c.width!==Math.round(w*D)||c.height!==Math.round(h*D)){c.width=Math.round(w*D);c.height=Math.round(h*D);g.viewport(0,0,c.width,c.height)}
@@ -66,8 +108,9 @@ function draw(ms){if(S.gone)return;requestAnimationFrame(draw);const dt=Math.min
  g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);g.drawArrays(g.TRIANGLE_STRIP,0,4)}
 requestAnimationFrame(draw);
 /* tap anywhere, the button, a key, or a first swipe */
-function begin(now){if(S.begun)return;if(!S.can&&!now){S.want=true;L.classList.add('want');return}S.begun=true;if(v.src)wake();sub.forEach(f=>f());
+function begin(now){if(S.begun||S.tapped&&!now)return;if(!S.can&&!now){S.want=true;L.classList.add('want');return}S.tapped=true;R.classList.add('leaving');if(M&&!now&&!RM){M.stow().then(()=>open(false));return}open(now)}
+function open(now){if(S.begun)return;S.begun=true;if(v.src)wake();sub.forEach(f=>f());
  const s0=performance.now(),go=()=>{const s=performance.now()-s0;if((S.live&&(Math.abs(am)<.03||RM||!tall))||s>900||now){S.shown=true;R.classList.remove('wait');dispatchEvent(new Event('resize'))}else requestAnimationFrame(go)};go()}
 S.begin=begin;L.addEventListener('click',()=>begin());addEventListener('wheel',()=>S.can&&begin(),{passive:true});let ty=null;L.addEventListener('touchstart',e=>ty=e.touches[0].clientY,{passive:true});L.addEventListener('touchmove',e=>{if(ty!=null&&Math.abs(e.touches[0].clientY-ty)>28)begin()},{passive:true});
-addEventListener('keydown',e=>{if(!S.begun&&(e.key==='Enter'||e.key===' '||e.key==='ArrowDown')){e.preventDefault();begin()}});
+addEventListener('keydown',e=>{if(!S.begun&&!(e.key==='Enter'&&document.activeElement?.closest('#mini')&&(!S.can||document.activeElement.matches('a')))&&(e.key==='Enter'||e.key===' '||e.key==='ArrowDown')){e.preventDefault();begin()}});
 })();

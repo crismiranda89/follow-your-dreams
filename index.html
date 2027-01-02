@@ -40,8 +40,34 @@ html:not(.wait) #load{background:none;pointer-events:none}
 /* a Portuguese link never flashes English first */
 .ptw:not(.app) #load :is(p,.go,small){opacity:0}
 #load.can>p,#load.can .line{opacity:0}#load.want .line{height:8px}
-#load .go{pointer-events:auto;transition:background .6s,color .6s}
-#load:not(.can) .go{background:#c9d2d273;color:#0c191480;cursor:default}
+#load .go{pointer-events:auto}
+/* the button is there when the page is */
+#load .go{opacity:0;visibility:hidden;transform:translateY(10px) scale(.94);transition:opacity .25s,transform .5s cubic-bezier(.2,1.5,.35,1),visibility 0s .25s}
+#load.can .go{opacity:1;visibility:visible;transform:none;transition:opacity .25s,transform .5s cubic-bezier(.2,1.5,.35,1),background .25s}
+.leaving #load .go{opacity:0;transition:opacity .2s}
+/* the small pages (start.js) */
+.pages #load>canvas{opacity:0;transition:opacity .45s}.pages.leaving #load>canvas{opacity:1}
+.pages #load:before{content:"";position:absolute;inset:0;background:linear-gradient(#0c191470,#0c19143d 65%,#0c191400 85%);transition:opacity .4s}.pages.leaving #load:before{opacity:0}.pages #load>p{color:#fff}
+#mini{position:absolute;left:var(--pad);right:var(--pad);top:calc(max(14px,env(safe-area-inset-top)) + 40px);height:min(66svh,560px);max-height:calc(100svh - 236px);display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);gap:10px 12px}
+#mini:not(.fly){max-width:540px}.leaving #mini:not(.fly){opacity:0;transition:opacity .25s}
+#mini.fly{max-width:540px;position:fixed;z-index:62;pointer-events:none}#mini.fly span{opacity:0!important}
+#mini button{display:grid;grid-template-rows:1fr 19px;padding:0;min-height:0;min-width:0;color:#fff;text-align:left;font-size:min(12.5px,3.05vw);font-weight:650;letter-spacing:-.025em}
+#mini .s{position:relative;min-height:0;border-radius:12px;overflow:hidden;background:#ffffff1f}
+#mini .s svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#fff;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#mini path{stroke-dasharray:1;stroke-dashoffset:1;opacity:0}
+#mini .s i{position:absolute;inset:0;background:top center/cover no-repeat;clip-path:inset(0 0 calc(100% - var(--r,0%)))}
+#mini .s b{position:absolute;left:0;right:0;height:2px;top:var(--r,0%);background:var(--monarch);box-shadow:0 0 12px 2px var(--monarch);opacity:var(--g,0)}
+#mini span{align-self:end;white-space:nowrap;opacity:.6;transition:opacity .25s;text-shadow:0 1px 8px #06130d80}#mini .ok span{opacity:1}
+#mini .ok .s{box-shadow:0 0 0 1.5px #ffffffd9,0 8px 22px #06130d4d;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{0%{transform:scale(.94)}}
+#mini .want .s{box-shadow:0 0 0 2px var(--monarch)}
+#mini .more{display:grid;grid-template-rows:1fr 1fr 11px;gap:8px;min-height:0}#mini .more a{display:grid;place-items:center;border-radius:12px;background:#ffffff2e;color:#fff;font-size:15px;font-weight:650;text-decoration:none;min-height:0}
+.ptw:not(.app) #mini span{opacity:0}.jump #load>:not(canvas){opacity:0!important;transition:opacity .12s!important}
+#zoom{position:fixed;z-index:80;border-radius:12px;background:top center/cover no-repeat;transition:left .46s cubic-bezier(.3,0,.1,1),top .46s cubic-bezier(.3,0,.1,1),width .46s cubic-bezier(.3,0,.1,1),height .46s cubic-bezier(.3,0,.1,1),border-radius .46s,opacity .4s}#zoom.big{left:0!important;top:0!important;width:100vw!important;height:100lvh!important;border-radius:0}#zoom.out{opacity:0;pointer-events:none}
+/* the same pages, small, in the menu: that is where they fly */
+.pages #menu [data-go]{--ph:31px;padding-left:10px}.pages #menu [data-go]:before{content:"";display:inline-block;vertical-align:middle;width:calc(var(--ph)*.56);height:var(--ph);margin:-4px 11px -2px 0;border-radius:3.5px;background:#ffffff26 var(--pg,none) top center/cover no-repeat;box-shadow:0 0 0 1px #ffffff59}
+.pages nav.dark~#menu [data-go]:before{box-shadow:0 0 0 1px #0c191426}@media(max-height:600px){.pages #menu [data-go]{--ph:26px}}
+.stow #menu [data-go]{color:transparent;transition:none}.stow #menu [data-go]:before{opacity:0}.stow #menu .in{color:inherit;transition:color .22s;animation:landed .5s}.stow #menu .in:before{opacity:1}@keyframes landed{0%{background:#ffffff66}}
+
 #load~main .txt{opacity:0!important}
 
 /* top */
@@ -276,7 +302,7 @@ nav{position:fixed;z-index:40;top:max(12px,env(safe-area-inset-top));right:calc(
 </style>
 </head>
 <body>
-<div id="load"><canvas aria-hidden="true"></canvas><div class="line"><i></i></div><p role="status" data-t="load">Loading your experience</p><div class="txt"><p data-t="from">A 3+1 bedroom house near Guimarães, from&nbsp;€450,000</p><button class="go" id="begin" aria-disabled="true" data-t="dream">Follow your dreams</button><small data-t="cgi">* Computer-generated images</small></div></div>
+<div id="load"><canvas aria-hidden="true"></canvas><div class="line"><i></i></div><p role="status" data-t="load">Loading your experience</p><div class="txt"><p data-t="from">A 3+1 bedroom house near Guimarães, from&nbsp;€450,000</p><button class="go" id="begin" aria-disabled="true" data-t="go_start">Start</button><small data-t="cgi">* Computer-generated images</small></div></div>
 <canvas id="fly" aria-hidden="true"></canvas>
 <nav><button id="burger" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 8.500h16"/><path d="M4 15.500h16"/></svg></button></nav>
 <svg id="lens" width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="glass" x="0" y="0" width="1" height="1" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feImage x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="m"/><feGaussianBlur in="SourceGraphic" stdDeviation="7" result="b"/><feDisplacementMap in="b" in2="m" scale="70" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
