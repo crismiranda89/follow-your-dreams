@@ -172,18 +172,20 @@ const SKY = `varying vec3 vD; uniform float uFade; ${SKYF} void main(){ vec3 d=n
 const SKYV = `varying vec3 vD; void main(){ vD=position; vec4 p=projectionMatrix*vec4(mat3(modelViewMatrix)*position,1.); gl_Position=p.xyww; gl_Position.z=p.w*.99999; }`;
 const tl = new THREE.TextureLoader();
 async function again(f, n = 3) { for (let i = 1; ; i++) try { return await f(i); } catch (e) { if (i >= n) throw Error('a file did not arrive'); await new Promise(r => setTimeout(r, 400 * i)); } }
-const get = (u, how) => again(async () => { const r = await fetch(D(u)); if (!r.ok) throw Error(r.status); return r[how](); });
+const get = (u, how, fresh) => again(async () => { const r = await fetch(D(u), fresh); if (!r.ok) throw Error(r.status); return r[how](); });
 // the house arrives as differences in byte planes (tools/squeeze.py); put it back as plain numbers, one piece at a time so the page stays alive
-async function house(name) {
-  const J = await get(name + '.json', 'json'); if (!J.small) return [J, await get(name + '.bin', 'arrayBuffer')]; /* a build is still running: the plain file */ const out = new ArrayBuffer(J.small.size); await unpack(name + '.small.bin', J.small.parts, out); return [J, out];
+// the list and the shapes are two files: opened in the middle of an update, one may be old and one new. Then both are fetched again, past every cache
+async function house(name, fresh) {
+  const J = await get(name + '.json', 'json', fresh); if (!J.small) return [J, await get(name + '.bin', 'arrayBuffer')]; /* a build is still running: the plain file */ const out = new ArrayBuffer(J.small.size); if (!await unpack(name + '.small.bin', J.small.parts, out, fresh) && !fresh) return house(name, { cache: 'reload' }); return [J, out];
 }
-async function unpack(file, parts, out) {
-  const raw = new Uint8Array(await again(async () => { const r = await fetch(D(file)); if (!r.ok) throw Error(r.status); return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); })); let at = 0, t = performance.now();
+async function unpack(file, parts, out, how) {
+  const raw = new Uint8Array(await again(async () => { const r = await fetch(D(file), how); if (!r.ok) throw Error(r.status); return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); })); let at = 0, t = performance.now();
   for (const [k, to, n, c, w, step, diff] of parts) {
     const m = n * c, O = k === 'f' ? new Float32Array(out, to, m) : k === 'b' ? new Uint8Array(out, to, m) : k[0] === 'h' ? new Uint16Array(out, to, m) : new Uint32Array(out, to, m), x = k[1] === 'x';
     for (let j = 0; j < c; j++) { let v = 0, top = 0; for (let i = 0, a = at + j * n; i < n; i++, a++) { let z = raw[a]; if (w > 1) z |= raw[a + m] << 8; if (w > 2) z |= raw[a + 2 * m] << 16; if (w > 3) z |= raw[a + 3 * m] << 24; const d = (z >>> 1) ^ -(z & 1); if (x) { v = top - d; if (v === top) top++; } else v = diff ? v + d : d; O[i * c + j] = step ? v * step : v; } }
     at += m * w; if (performance.now() - t > 40) { await new Promise(r => setTimeout(r)); t = performance.now(); }
   }
+  return at === raw.length;
 }
 async function tex(f, srgb) { const t = await again(i => tl.loadAsync(D(f) + (i > 1 ? `?again=${i}` : ''))); t.flipY = false; t.wrapS = t.wrapT = srgb ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; if (srgb) t.colorSpace = THREE.SRGBColorSpace; else t.generateMipmaps = false, t.minFilter = THREE.LinearFilter; t.anisotropy = srgb ? 8 : 1; return t; }
 export async function loadFather(note = () => {}) {
