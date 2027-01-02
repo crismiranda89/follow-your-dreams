@@ -348,8 +348,8 @@ nav{position:fixed;z-index:40;top:max(12px,env(safe-area-inset-top));right:calc(
 @media(max-aspect-ratio:1/1) and (max-width:350px){#dream .txt>:is(.go,button),#quote a,#full .pick button,.pick.gardens button{font-size:15px}#fronts button{font-size:15px;gap:7px}}
 /* the studio's own bar, the last thing on the page (owner, 2 Jan 2027). The logo is a picture over the words, which stay for screen readers; it is 640 x 73 and keeps that shape. --by: 44 to 48 px that can be seen and tapped, plus the phone's own strip (--chin), which covers the page; the buttons above only move up when there is no room */
 #close{--by:calc(var(--chin) + clamp(44px,var(--bar) + var(--btn) - var(--chin) - 8px,48px))}@media(max-aspect-ratio:1/1){#quote{bottom:max(var(--bar) + var(--btn),var(--by) + 8px)}}
-#by{position:absolute;z-index:2;left:0;right:0;bottom:0;height:var(--by);padding-bottom:var(--chin);display:grid;place-items:center;background:var(--ember);color:#c9ad97;font-size:15px;line-height:1;text-decoration:none;white-space:nowrap}
-#by b{display:inline-block;width:172px;aspect-ratio:640/73;margin-left:5px;overflow:hidden;font-size:1px;color:transparent;background:url(v3/info/studio.webp) 0 0/100% 100% no-repeat}
+#by{position:absolute;z-index:2;left:0;right:0;bottom:0;height:var(--by);padding-bottom:var(--chin);display:grid;place-items:center;background:var(--ember);text-decoration:none}
+#by b{width:172px;aspect-ratio:640/73;overflow:hidden;font-size:1px;color:transparent;background:url(v3/info/studio.webp) 0 0/100% 100% no-repeat}
 @media(min-aspect-ratio:1/1){#close{--by:calc(56px + var(--chin))}#quote{bottom:calc(var(--by) + 20px)}#close .words{padding-bottom:calc(120px + var(--by))}}
 </style></head>
 <body>
@@ -443,7 +443,7 @@ the castle</span></div>
   <div class="words"><h2 data-t="close">Let’s talk about it</h2><p data-t="flex">Under construction, building licence issued. Write to us with any question.</p><a class="ph" href="mailto:geral@backwall.studio?subject=Moradia%20T3%2B1%20Guimar%C3%A3es">geral@backwall.studio</a><dl class="who"><dt data-t="wh_s">Structure</dt><dd data-t="wh_n">Name coming soon</dd><dt data-t="wh_b">Finishing</dt><dd data-t="wh_o">The owner, a builder</dd></dl><p class="mock" data-t="d_img">The images are computer generated. The finished house may differ.</p><p class="mock"><span data-t="mock">Estimated price, not final.</span> &nbsp; <a href="credits.html" data-t="cred">Credits</a></p></div>
   <div class="vid"><video id="vEnd" muted playsinline preload="none" aria-hidden="true"></video></div>
   <div id="quote"><div><a href="3d.html" data-t="q3d">See it in 3D</a><a class="R" href="vr.html" data-t="q_vr">See it in VR</a></div></div>
-  <a id="by" href="experience.html"><span><span data-t="by">Powered by</span> <b data-t="studio">Backwall Studio</b></span></a>
+  <a id="by" href="experience.html"><b data-t="studio">Backwall Studio</b></a>
 </section>
 </main>
 <div id="full" role="dialog" aria-modal="true" aria-hidden="true"></div>
